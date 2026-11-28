@@ -55,7 +55,7 @@ def share_book(request, slug):
 def share_comic(request, slug):
     c = get_object_or_404(Comic, slug=slug, status=PUB)
     first = c.pages.first()
-    img = c.cover.url if c.cover else (first.image.url if first and first.image else "")
+    img = c.cover.url if c.cover else (first.src if first else "")
     return render(request, "world/share.html", {
         "title": c.title, "desc": c.description or c.title, "body": c.description, "target": f"/#c-{c.slug}",
         "kind": "Comic", "image": img, "lang": c.language, "tall": True,
