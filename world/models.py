@@ -282,7 +282,7 @@ class Comic(models.Model):
         return self.title
 
     def as_dict(self):
-        pages = [p.image.url for p in self.pages.all() if p.image]
+        pages = [p.src for p in self.pages.all() if p.src]
         return {"id": self.slug, "title": self.title, "desc": self.description, "lang": self.language,
                 "cover": url(self.cover) or (pages[0] if pages else ""), "thumb": thumb(self.cover), "featured": self.featured, "pages": pages}
 
@@ -290,10 +290,17 @@ class Comic(models.Model):
 class ComicPage(models.Model):
     comic = models.ForeignKey(Comic, on_delete=models.CASCADE, related_name="pages")
     order = models.PositiveSmallIntegerField(default=1)
-    image = models.ImageField(upload_to="comics/pages/")
+    image = models.ImageField(upload_to="comics/pages/", blank=True)
+    # Link to the page picture kept outside the server (the public radis-world-media repo via jsDelivr),
+    # so comic pages don't use the 512 MB disk. Used instead of `image` when set.
+    image_url = models.URLField(max_length=500, blank=True)
 
     class Meta:
         ordering = ["order"]
+
+    @property
+    def src(self):
+        return self.image_url or (self.image.url if self.image else "")
 
 
 # ---------------------------------------------------------------- books (e-books)
