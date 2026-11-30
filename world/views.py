@@ -135,7 +135,7 @@ def manifest(request):
 
 @cache_control(no_cache=True)
 def service_worker(request):
-    shell = [static(f"world/{p}") for p in ("i18n.js", "sfx/flip1.mp3", "sfx/flip2.mp3", "sfx/flip3.mp3",
+    shell = [static(f"world/{p}") for p in ("i18n.js", "sfx/page1.mp3", "sfx/page2.mp3", "sfx/page3.mp3",
                                             "sfx/open.mp3", "sfx/close.mp3", "icons/icon-192.png")]
     js = render(request, "world/sw.js", {"shell": shell}).content
     return HttpResponse(js, content_type="application/javascript")
