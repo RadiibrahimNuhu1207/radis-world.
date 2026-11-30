@@ -1048,18 +1048,23 @@ const mmss = s => { s = Math.floor(s || 0); return Math.floor(s / 60) + ":" + St
 async function copy(txt){ try{ await navigator.clipboard.writeText(txt); toast(t("copied")); }catch(e){ toast(t("copy_fail")); } }
 
 /* ---------- listening: calm music while reading, plus Radi's own recordings ---------- */
+const AMB_CDN = "https://radiibrahimnuhu1207.github.io/radis-world-media/audio/ambient/";
 const AMB = { calm: "{% static 'world/ambient/calm-pages.mp3' %}", storm: "{% static 'world/ambient/storm-night.mp3' %}",
-  coast: "{% static 'world/ambient/swahili-coast.mp3' %}" };
+  coast: "{% static 'world/ambient/swahili-coast.mp3' %}",
+  rain: AMB_CDN + "rain-gentle.mp3", waves: AMB_CDN + "ocean-waves.mp3", river: AMB_CDN + "river-stream.mp3",
+  night: AMB_CDN + "night-forest.mp3", wind: AMB_CDN + "desert-wind.mp3",
+  sad: AMB_CDN + "sad-memories.mp3", farewell: AMB_CDN + "farewell.mp3" };
+const AMB_VOL = .3, AMB_DUCK = .1;  /* background music stays soft under reading and narration */
 const MY_MUSIC = (DATA.music || []).filter(m => m.url);
 MY_MUSIC.forEach(m => { AMB[m.id] = m.url; });
-const AMB_ORDER = [...MY_MUSIC.map(m => m.id), "calm", "storm", "coast"];
+const AMB_ORDER = [...MY_MUSIC.map(m => m.id), "calm", "rain", "waves", "river", "night", "wind", "storm", "coast", "sad", "farewell"];
 function ambName(k){ const m = MY_MUSIC.find(x => x.id === k); return m ? m.title : t("amb_" + k); }
 const ambAudio = new Audio(); ambAudio.loop = true; ambAudio.preload = "none";
 let ambTrack = null;
 function playAmb(k){
   if(!k || k === ambTrack){ ambAudio.pause(); ambTrack = null; paintAmb(); return; }
   ambTrack = k; ambAudio.src = AMB[k]; ambAudio.volume = 0; store.set("amb", k);
-  ambAudio.play().then(() => { let v = 0; const f = setInterval(() => { v = Math.min(.55, v + .05); ambAudio.volume = v; if(v >= .55) clearInterval(f); }, 120); })
+  ambAudio.play().then(() => { let v = 0; const f = setInterval(() => { v = Math.min(AMB_VOL, v + .03); ambAudio.volume = v; if(v >= AMB_VOL) clearInterval(f); }, 120); })
     .catch(() => toast(t("err_generic")));
   paintAmb();
 }
@@ -1082,18 +1087,21 @@ function wireNarration(x){
   $$("[data-rec]").forEach(b => b.onclick = () => {
     const a = $("#narr-audio"); if(!a.paused && a.src.endsWith(b.dataset.rec)) return stopNarration();
     a.src = b.dataset.rec; a.play().catch(() => toast(t("err_generic")));
-    if(ambTrack) ambAudio.volume = .18;
+    if(ambTrack) ambAudio.volume = AMB_DUCK;
     a.ontimeupdate = () => { $("#narr-bar").style.width = (a.currentTime / (a.duration || 1) * 100) + "%"; };
-    a.onended = a.onpause = () => { if(ambTrack) ambAudio.volume = .55; };
+    a.onended = a.onpause = () => { if(ambTrack) ambAudio.volume = AMB_VOL; };
   });
 }
 
 /* ---------- book reader: history stories (text) + comics (pictures) ---------- */
-const SFX = { flip: ["{% static 'world/sfx/flip1.mp3' %}", "{% static 'world/sfx/flip2.mp3' %}", "{% static 'world/sfx/flip3.mp3' %}"],
+const SFX = { flip: [1, 2, 3, 4, 5, 6].map(n => "{% static 'world/sfx/' %}page" + n + ".mp3"),
   open: "{% static 'world/sfx/open.mp3' %}", close: "{% static 'world/sfx/close.mp3' %}" };
 const sfxCache = {}; let bookSound = store.get("bookSound", true);
 function sfx(src){ if(!bookSound) return; try{ if(!sfxCache[src]){ sfxCache[src] = new Audio(src); sfxCache[src].preload = "auto"; }
-  const a = sfxCache[src].cloneNode(); a.volume = .75; a.play().catch(() => {}); }catch(e){} }
+  const a = sfxCache[src].cloneNode(); a.volume = SFX.flip.includes(src) ? .3 : .35;
+  a.playbackRate = .92 + Math.random() * .16; a.play().catch(() => {}); }catch(e){} }
+let lastFlip = -1;
+function flipSound(){ let i; do { i = Math.floor(Math.random() * SFX.flip.length); } while(i === lastFlip && SFX.flip.length > 1); lastFlip = i; sfx(SFX.flip[i]); }
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let bk = { x: null, pages: [], i: 0, single: false, busy: false };
 const LOGO = `<svg viewBox="0 0 64 64"><use href="#logo"/></svg>`;
@@ -1200,7 +1208,7 @@ function closeBook(){ $("#book-ov").classList.remove("on"); sfx(SFX.close); if(!
   if(/^#c-/.test(location.hash)) history.replaceState(null, "", "#" + (current || "home")); }
 async function flip(dir){
   const ni = bk.i + dir; if(bk.busy || ni < 0 || ni >= bookSteps()) return;
-  bk.busy = true; sfx(SFX.flip[Math.floor(Math.random() * 3)]);
+  bk.busy = true; flipSound();
   const P = bk.pages, leaf = document.createElement("div"); leaf.className = "leaf";
   let front, back, fSide, bSide, origin, from, to;
   if(bk.single){
