@@ -81,6 +81,31 @@ def robots(request):
     return HttpResponse(f"User-agent: *\nAllow: /\nDisallow: /admin/\n\nSitemap: {base}/sitemap.xml\n", content_type="text/plain")
 
 
+def ads_txt(request):
+    return HttpResponse("google.com, pub-8451853538699631, DIRECT, f08c47fec0942fa0\n", content_type="text/plain")
+
+
+PRIVACY = """Radi's World (radisworld.pythonanywhere.com) shares stories, history, books, comics and art by Radi the Storyteller.
+
+What we collect
+We do not ask you to create an account. If you choose to subscribe to updates, we keep the details you give us only to send those updates, and you can unsubscribe at any time. Your reading progress and settings are saved in your own browser.
+
+Advertising and cookies
+This site uses Google AdSense to show ads. Google and its partners use cookies to show ads based on your visits to this site and other sites on the internet. You can turn off personalised ads at https://adssettings.google.com, and learn how Google uses this data at https://policies.google.com/technologies/partner-sites.
+
+Videos
+Videos are played from YouTube, which may set its own cookies under Google's privacy policy.
+
+Contact
+For any question about your privacy, contact Radi the Storyteller through the YouTube channel https://www.youtube.com/@radibrahimnuhu."""
+
+
+def privacy(request):
+    return render(request, "world/share.html", {
+        "title": "Privacy policy", "desc": "How Radi's World handles your data, cookies and ads.", "body": PRIVACY, "target": "/", "kind": "",
+    })
+
+
 def share_video(request, vid):
     v = get_object_or_404(Video, youtube_id=vid, status=PUB)
     return render(request, "world/share.html", {
