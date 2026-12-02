@@ -152,7 +152,7 @@ def manifest(request):
         "icons": [
             {"src": static("world/icons/icon-192.png"), "sizes": "192x192", "type": "image/png"},
             {"src": static("world/icons/icon-512.png"), "sizes": "512x512", "type": "image/png"},
-            {"src": static("world/icons/icon-512.png"), "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+            {"src": static("world/icons/icon-maskable-512.png"), "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
         ],
     }
     return JsonResponse(data, content_type="application/manifest+json", json_dumps_params={"ensure_ascii": False})
