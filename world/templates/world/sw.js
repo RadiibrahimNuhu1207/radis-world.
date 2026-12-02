@@ -1,5 +1,5 @@
 {% load static %}/* Radi's World service worker: offline app shell + daily push notifications. */
-const CACHE = "radi-v3";
+const CACHE = "radi-v4";
 const SHELL = ["/", {% for s in shell %}"{{ s }}", {% endfor %}];
 
 self.addEventListener("install", event => {
@@ -28,7 +28,7 @@ self.addEventListener("fetch", event => {
     );
     return;
   }
-  if (url.pathname.endsWith(".js") || url.pathname.endsWith(".css")) {   // code: fresh when online
+  if (url.pathname.endsWith(".js") || url.pathname.endsWith(".css") || url.pathname.endsWith(".webmanifest")) {   // code and app manifest: fresh when online
     event.respondWith(
       fetch(req).then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); } return res; })
         .catch(() => caches.match(req))
