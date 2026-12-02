@@ -9,6 +9,8 @@
 <meta name="description" content="{{ desc|truncatechars:160 }}">
 <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
 <link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/world/icons/icon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/static/world/icons/icon-180.png">
 <meta name="theme-color" content="#0B0F1A">
 <meta property="og:type" content="{% if kind == 'Book' %}book{% else %}article{% endif %}">
 <meta property="og:title" content="{{ title }}">
