@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Radi</title>
+<title>Radi's World</title>
 <meta name="google-adsense-account" content="ca-pub-8451853538699631">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8451853538699631" crossorigin="anonymous"></script>
 <meta name="description" content="Stories, history, audiobooks and comics by Radi the Storyteller.">
 <meta name="theme-color" content="#0B0F1A">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="32x32" href="{% static 'world/icons/icon-32.png' %}">
-<link rel="icon" type="image/png" sizes="192x192" href="{% static 'world/icons/icon-192.png' %}">
-<link rel="apple-touch-icon" sizes="180x180" href="{% static 'world/icons/icon-180.png' %}">
+<link rel="icon" type="image/png" sizes="32x32" href="{% static 'world/icons/icon-32.png' %}?v=5">
+<link rel="icon" type="image/png" sizes="192x192" href="{% static 'world/icons/icon-192.png' %}?v=5">
+<link rel="apple-touch-icon" sizes="180x180" href="{% static 'world/icons/icon-180.png' %}?v=5">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Manrope:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
 <style>
 :root{
   --night:#0B0F1A; --deep:#0E1422; --s1:#131B2C; --s2:#1A2335; --s3:#26314A;
@@ -495,7 +495,7 @@ footer a{color:var(--mist)} footer a:hover{color:var(--ink)}
 
 /* ================= Netflix-style layout (body.nx) ================= */
 body.nx .doors{display:none}
-body.nx .side{display:none}
+.side{display:none}
 /* computers and tablets: top text menu, no bottom bar */
 @media (min-width:701px){
   body.nx .nav{display:flex;gap:clamp(14px,1.6vw,24px)}
@@ -564,15 +564,24 @@ body.nx.tv .card:focus .art{transform:scale(1.12);box-shadow:0 0 0 4px var(--ink
 body.nx.tv .btn:focus{box-shadow:0 0 0 4px var(--blue);transform:scale(1.06)}
 body.nx.tv .row-h:focus h2{color:var(--blue-hi)}
 
-/* RADI wordmark */
-.wm{font-family:"Anton",Impact,sans-serif;font-weight:400;font-style:normal;letter-spacing:.02em;line-height:1;font-size:30px;
-  background:linear-gradient(180deg,#FAFCFF 0%,#6EB6FF 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 2px 6px rgba(0,0,0,.45))}
-@media (max-width:700px){ .wm{font-size:27px} }
-body.nx.tv .side .side-logo .wm{font-size:40px}
+/* RW logo + opening animation */
+.rw{display:block;width:38px;height:38px;border-radius:9px}
+@media (max-width:700px){ .rw{width:34px;height:34px} }
+body.nx.tv .side .side-logo .rw{width:52px;height:52px}
+#splash{position:fixed;inset:0;z-index:9999;background:#0B0F1A;display:flex;align-items:center;justify-content:center;transition:opacity .45s ease}
+#splash span{font-family:"Bebas Neue",Impact,sans-serif;color:#F4F8FF;font-size:clamp(54px,13vw,150px);letter-spacing:.02em;line-height:1;white-space:nowrap;
+  clip-path:inset(0 100% 0 0);animation:rwwrite 1.5s cubic-bezier(.6,0,.3,1) .1s forwards;animation-play-state:paused}
+#splash.go span{animation-play-state:running}
+#splash.out{opacity:0;pointer-events:none}
+@keyframes rwwrite{to{clip-path:inset(0 0 0 0)}}
+@media (prefers-reduced-motion:reduce){ #splash span{animation:none;clip-path:none} }
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><span>RADI'S WORLD</span></div>
+<script>(function(){var s=document.getElementById("splash");try{if(sessionStorage.getItem("rw_splash")){s.remove();return}sessionStorage.setItem("rw_splash","1")}catch(e){}
+var t=matchMedia("(prefers-reduced-motion:reduce)").matches?900:2000,d=0;function go(){if(d)return;d=1;s.classList.add("go");setTimeout(function(){s.classList.add("out");setTimeout(function(){s.remove()},500)},t)}
+try{document.fonts.load('1em "Bebas Neue"').then(go,go)}catch(e){go()}setTimeout(go,800)})();</script>
 <script>
 (function(){try{
   var p=new URLSearchParams(location.search),u=p.get("ui"),tv=p.get("tv");
@@ -587,7 +596,7 @@ body.nx.tv .side .side-logo .wm{font-size:40px}
   <defs>
     <linearGradient id="bolt-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4F8FF"/><stop offset=".45" stop-color="#4DA3FF"/><stop offset="1" stop-color="#F2B84B"/></linearGradient>
     <symbol id="logo" viewBox="0 0 64 64">
-      <image href="{% static 'world/icons/icon-192.png' %}" x="0" y="0" width="64" height="64"/>
+      <image href="{% static 'world/icons/icon-192.png' %}?v=5" x="0" y="0" width="64" height="64"/>
     </symbol>
     <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></symbol>
@@ -605,7 +614,7 @@ body.nx.tv .side .side-logo .wm{font-size:40px}
 </svg>
 
 <header class="top" id="top">
-  <a class="brand" href="#home" aria-label="Radi"><span class="wm">RADI</span></a>
+  <a class="brand" href="#home" aria-label="Radi's World"><img class="rw" src="{% static 'world/icons/icon-192.png' %}?v=5" alt="Radi's World"></a>
   <nav class="nav" id="nav">
     <a href="#home" data-i="home"></a><a href="#stories" data-i="stories"></a><a href="#history" data-i="history"></a>
     <a href="#books" data-i="books"></a><a href="#audiobooks" data-i="audiobooks"></a><a href="#comics" data-i="comics"></a><a href="#art" data-i="art"></a>
@@ -636,7 +645,7 @@ body.nx.tv .side .side-logo .wm{font-size:40px}
 <footer><span>© Radi the Storyteller</span><span style="display:flex;gap:18px"><a href="https://www.youtube.com/@radibrahimnuhu" target="_blank" rel="noopener">YouTube</a><a href="/privacy/">Privacy</a><a href="/admin/" data-i="admin_link"></a></span></footer>
 
 <nav class="side" id="side" aria-label="Menu">
-  <a class="side-logo" href="#home" tabindex="-1"><span class="wm">R</span></a>
+  <a class="side-logo" href="#home" tabindex="-1"><img class="rw" src="{% static 'world/icons/icon-192.png' %}?v=5" alt=""></a>
   <a href="#search" data-k="search"><svg class="i"><use href="#i-search"/></svg><span data-i="search"></span></a>
   <a href="#home"><svg class="i"><use href="#i-home"/></svg><span data-i="home"></span></a>
   <a href="#stories"><svg class="i"><use href="#i-film"/></svg><span data-i="stories"></span></a>
@@ -675,7 +684,7 @@ body.nx.tv .side .side-logo .wm{font-size:40px}
 </div></div>
 <div class="toast" id="toast" role="status"></div>
 <div class="install" id="install" role="dialog" aria-labelledby="install-t" hidden>
-  <img src="{% static 'world/icons/icon-192.png' %}" alt="">
+  <img src="{% static 'world/icons/icon-192.png' %}?v=5" alt="">
   <div class="tx"><b id="install-t"></b><small id="install-s"></small></div>
   <button class="go" id="install-go"></button><button class="no" id="install-no"></button>
 </div>

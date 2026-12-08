@@ -1,5 +1,5 @@
 {% load static %}/* Radi's World service worker: offline app shell + daily push notifications. */
-const CACHE = "radi-v5";
+const CACHE = "radi-v7";
 const SHELL = ["/", {% for s in shell %}"{{ s }}", {% endfor %}];
 
 self.addEventListener("install", event => {
