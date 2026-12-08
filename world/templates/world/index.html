@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Radi's World</title>
+<title>Radi</title>
 <meta name="google-adsense-account" content="ca-pub-8451853538699631">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8451853538699631" crossorigin="anonymous"></script>
 <meta name="description" content="Stories, history, audiobooks and comics by Radi the Storyteller.">
@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="{% static 'world/icons/icon-192.png' %}">
 <link rel="apple-touch-icon" sizes="180x180" href="{% static 'world/icons/icon-180.png' %}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
 <style>
 :root{
   --night:#0B0F1A; --deep:#0E1422; --s1:#131B2C; --s2:#1A2335; --s3:#26314A;
@@ -492,9 +492,97 @@ footer a{color:var(--mist)} footer a:hover{color:var(--ink)}
 .history-illustration{margin:26px auto;max-width:920px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:rgba(255,255,255,.035)}
 .history-illustration img{display:block;width:100%;max-height:560px;object-fit:contain;background:#080B12}
 .history-illustration figcaption{padding:10px 14px;color:var(--mist);font-size:13px;line-height:1.5;text-align:center}
+
+/* ================= Netflix-style layout (body.nx) ================= */
+body.nx .doors{display:none}
+body.nx .side{display:none}
+/* computers and tablets: top text menu, no bottom bar */
+@media (min-width:701px){
+  body.nx .nav{display:flex;gap:clamp(14px,1.6vw,24px)}
+  body.nx .tabs{display:none}
+  body.nx{padding-bottom:0}
+  body.nx .search{width:170px} body.nx .search:focus{width:220px}
+}
+@media (min-width:701px) and (max-width:1000px){ body.nx .lang-sel{display:none} body.nx .nav{gap:12px} body.nx .nav a{font-size:13px} }
+/* hover: covers grow like Netflix (mouse only) */
+@media (hover:hover) and (pointer:fine){
+  body.nx .track{padding-top:16px;padding-bottom:22px;margin-top:-12px}
+  body.nx .card{position:relative;transition:transform .25s ease .15s, z-index 0s .15s}
+  body.nx .card:hover{transform:scale(1.1);z-index:5}
+  body.nx .card:hover .art{box-shadow:0 18px 40px rgba(0,0,0,.65)}
+}
+/* phones: category chips under the logo + one tall poster card */
+@media (max-width:700px){
+  body.nx{--hdr:108px}
+  body.nx .top{flex-wrap:wrap;height:auto;min-height:var(--hdr);row-gap:0;padding-top:6px;align-content:flex-start}
+  body.nx .top .brand,body.nx .top .tools{height:50px}
+  body.nx .nav{display:flex;order:3;width:100%;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0 10px}
+  body.nx .nav::-webkit-scrollbar{display:none}
+  body.nx .nav a{flex:none;border:1px solid rgba(244,248,255,.35);border-radius:999px;padding:5px 14px;font-size:13.5px;color:var(--ink)}
+  body.nx .nav a.on{background:var(--ink);color:var(--night);border-color:var(--ink)} body.nx .nav a.on::after{display:none}
+  body.nx .nav a[href="#home"]{display:none}
+  body.nx .top:not(.solid):not(.plain){background:linear-gradient(rgba(11,15,26,.96),rgba(11,15,26,.85))}
+  body.nx .hero{margin:6px 16px 0;height:min(132vw,600px);min-height:0;border-radius:16px;box-shadow:0 24px 50px rgba(0,0,0,.55), 0 0 0 1px rgba(244,248,255,.08)}
+  body.nx .slide::after{background:linear-gradient(0deg, rgba(11,15,26,.97) 0%, rgba(11,15,26,.6) 30%, rgba(11,15,26,0) 58%)}
+  body.nx .sl-cover{inset:0;top:0;transform:none!important;width:100%;height:100%;aspect-ratio:auto;border-radius:0;box-shadow:none}
+  body.nx .sl-cover.sq{border-radius:0}
+  body.nx .sl-yr{top:38%;inset-inline-end:auto;left:50%;transform:translate(-50%,-50%);font-size:150px}
+  body.nx .sl-in{inset:auto 16px 20px 16px;max-width:none;text-align:center}
+  body.nx .sl-in h1{font-size:26px;margin:6px 0 0}
+  body.nx .sl-kind{justify-content:center;font-size:12.5px}
+  body.nx .sl-desc,body.nx .sl-meta,body.nx .hero-nav{display:none}
+  body.nx .sl-in .btns{justify-content:center;flex-wrap:nowrap;margin-top:14px}
+  body.nx .sl-in .btns .btn{flex:1;justify-content:center;max-width:170px}
+  body.nx .slide:has(.sl-cover) .sl-in h1,body.nx .slide:has(.sl-cover) .sl-kind{display:none}
+  body.nx .slide:has(.sl-cover)::after{background:linear-gradient(0deg, rgba(11,15,26,.92) 0%, rgba(11,15,26,0) 26%)}
+  body.nx .row{margin-top:30px}
+  body.nx .row-h h2{font-family:var(--sans);font-weight:700;font-size:17px}
+}
+/* ---------- TV: slim side menu, big covers, moves with the remote ---------- */
+body.nx.tv{font-size:18px;--pad:56px}
+body.nx.tv .side{display:flex;flex-direction:column;gap:6px;position:fixed;z-index:46;inset:0 auto 0 0;width:96px;padding:28px 16px;
+  background:linear-gradient(90deg,rgba(5,8,14,.97) 60%,rgba(5,8,14,0));transition:width .2s}
+body.nx.tv .side:focus-within{width:270px;background:rgba(5,8,14,.97);box-shadow:30px 0 60px rgba(0,0,0,.6)}
+body.nx.tv .side a{display:flex;align-items:center;gap:20px;height:56px;padding:0 18px;border-radius:12px;color:var(--mist);font-weight:700;font-size:20px;white-space:nowrap;overflow:hidden}
+body.nx.tv .side a svg.i{width:28px;height:28px}
+body.nx.tv .side a span{opacity:0;transition:opacity .15s} body.nx.tv .side:focus-within a span{opacity:1}
+body.nx.tv .side a.on{color:var(--ink)} body.nx.tv .side a.on svg.i{color:var(--blue)}
+body.nx.tv .side a:focus{outline:none;background:var(--ink);color:var(--night)} body.nx.tv .side a:focus svg.i{color:var(--night)}
+body.nx.tv .side .side-logo{height:64px;margin-bottom:18px;padding:0 10px} body.nx.tv .side .side-logo svg{width:44px;height:44px}
+body.nx.tv .nav,body.nx.tv .tabs,body.nx.tv .top .brand{display:none}
+body.nx.tv{padding-bottom:0}
+body.nx.tv main,body.nx.tv footer{margin-left:96px}
+body.nx.tv .top{padding-left:126px}
+body.nx.tv .hero{height:72vh}
+body.nx.tv .sl-in h1{font-size:64px}
+body.nx.tv .card{width:340px} body.nx.tv .card.k-b,body.nx.tv .card.k-c{width:210px} body.nx.tv .card.k-a{width:230px} body.nx.tv .card.k-r{width:260px}
+body.nx.tv .track{padding-top:22px;padding-bottom:28px;margin-top:-16px;gap:22px}
+body.nx.tv .row-h h2{font-size:30px}
+body.nx.tv a:focus,body.nx.tv button:focus{outline:none}
+body.nx.tv .card:focus{z-index:5}
+body.nx.tv .card:focus .art{transform:scale(1.12);box-shadow:0 0 0 4px var(--ink),0 0 30px 6px rgba(77,163,255,.55);transition:transform .2s,box-shadow .2s}
+body.nx.tv .btn:focus{box-shadow:0 0 0 4px var(--blue);transform:scale(1.06)}
+body.nx.tv .row-h:focus h2{color:var(--blue-hi)}
+
+/* RADI wordmark */
+.wm{font-family:"Anton",Impact,sans-serif;font-weight:400;font-style:normal;letter-spacing:.02em;line-height:1;font-size:30px;
+  background:linear-gradient(180deg,#FAFCFF 0%,#6EB6FF 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 6px rgba(0,0,0,.45))}
+@media (max-width:700px){ .wm{font-size:27px} }
+body.nx.tv .side .side-logo .wm{font-size:40px}
 </style>
 </head>
 <body>
+<script>
+(function(){try{
+  var p=new URLSearchParams(location.search),u=p.get("ui"),tv=p.get("tv");
+  if(u==="new")localStorage.removeItem("rw_ui"); if(u==="old"){localStorage.setItem("rw_ui","old");localStorage.removeItem("rw_tv")}
+  if(tv==="1")localStorage.setItem("rw_tv","1"); if(tv==="0")localStorage.removeItem("rw_tv");
+  var nx=localStorage.getItem("rw_ui")!=="old";
+  var isTV=localStorage.getItem("rw_tv")==="1"||/SMART-TV|SmartTV|Tizen|Web0S|webOS|NetCast|HbbTV|BRAVIA|AFT[A-Z]|CrKey|Android TV|GoogleTV|Roku|Viera|Philips|VIDAA/i.test(navigator.userAgent);
+  if(nx)document.body.classList.add("nx"); if(nx&&isTV)document.body.classList.add("tv");
+}catch(e){}})();
+</script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <linearGradient id="bolt-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4F8FF"/><stop offset=".45" stop-color="#4DA3FF"/><stop offset="1" stop-color="#F2B84B"/></linearGradient>
@@ -517,7 +605,7 @@ footer a{color:var(--mist)} footer a:hover{color:var(--ink)}
 </svg>
 
 <header class="top" id="top">
-  <a class="brand" href="#home" aria-label="Radi's World"><svg><use href="#logo"/></svg><span>Radi's <b>World</b></span></a>
+  <a class="brand" href="#home" aria-label="Radi"><span class="wm">RADI</span></a>
   <nav class="nav" id="nav">
     <a href="#home" data-i="home"></a><a href="#stories" data-i="stories"></a><a href="#history" data-i="history"></a>
     <a href="#books" data-i="books"></a><a href="#audiobooks" data-i="audiobooks"></a><a href="#comics" data-i="comics"></a><a href="#art" data-i="art"></a>
@@ -547,6 +635,18 @@ footer a{color:var(--mist)} footer a:hover{color:var(--ink)}
 </main>
 <footer><span>© Radi the Storyteller</span><span style="display:flex;gap:18px"><a href="https://www.youtube.com/@radibrahimnuhu" target="_blank" rel="noopener">YouTube</a><a href="/privacy/">Privacy</a><a href="/admin/" data-i="admin_link"></a></span></footer>
 
+<nav class="side" id="side" aria-label="Menu">
+  <a class="side-logo" href="#home" tabindex="-1"><span class="wm">R</span></a>
+  <a href="#search" data-k="search"><svg class="i"><use href="#i-search"/></svg><span data-i="search"></span></a>
+  <a href="#home"><svg class="i"><use href="#i-home"/></svg><span data-i="home"></span></a>
+  <a href="#stories"><svg class="i"><use href="#i-film"/></svg><span data-i="stories"></span></a>
+  <a href="#history"><svg class="i"><use href="#i-time"/></svg><span data-i="history"></span></a>
+  <a href="#books"><svg class="i"><use href="#i-book"/></svg><span data-i="books"></span></a>
+  <a href="#audiobooks"><svg class="i"><use href="#i-head"/></svg><span data-i="audiobooks"></span></a>
+  <a href="#comics"><svg class="i"><use href="#i-library"/></svg><span data-i="comics"></span></a>
+  <a href="#mylist"><svg class="i"><use href="#i-heart"/></svg><span data-i="mylist"></span></a>
+  <a href="#settings"><svg class="i"><use href="#i-gear"/></svg><span data-i="settings"></span></a>
+</nav>
 <nav class="tabs" id="tabs">
   <a href="#home"><svg class="i"><use href="#i-home"/></svg><span data-i="home"></span></a>
   <a href="#stories"><svg class="i"><use href="#i-film"/></svg><span data-i="stories_short"></span></a>
@@ -1338,6 +1438,42 @@ if("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catc
   addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; setTimeout(() => open(false), 4000); });
   addEventListener("appinstalled", () => close(3650));
   if(isIOS) setTimeout(() => open(true), 6000);
+})();
+
+/* ---------- TV remote: arrow keys move between items ---------- */
+(function(){
+  if(!document.body.classList.contains("tv")) return;
+  const sel='#side a:not([tabindex="-1"]), main a[href], main button, .sheet a[href], .sheet button, .top .tools button, .top .tools a';
+  const vis=el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(el).visibility!=="hidden"&&!el.closest('.view:not(.on)')&&!(el.closest('.slide')&&!el.closest('.slide.on'))};
+  const sheetOpen=()=>getComputedStyle(document.getElementById("sheet")).display!=="none";
+  function cands(){let list=[...document.querySelectorAll(sel)].filter(vis);if(sheetOpen())list=list.filter(e=>e.closest('.sheet'));return list}
+  function centre(r){return {x:r.left+r.width/2,y:r.top+r.height/2}}
+  function move(dir){
+    const cur=document.activeElement&&document.activeElement!==document.body?document.activeElement:null;
+    const list=cands(); if(!cur||!list.includes(cur)){(list.find(e=>e.closest('main'))||list[0])?.focus();return}
+    const a=cur.getBoundingClientRect(),c=centre(a);let best=null,bs=1e12;
+    for(const el of list){if(el===cur)continue;const r=el.getBoundingClientRect(),p=centre(r);
+      const dx=p.x-c.x,dy=p.y-c.y;
+      if(dir==="right"&&r.left<a.right-4)continue; if(dir==="left"&&r.right>a.left+4)continue;
+      if(dir==="down"&&r.top<a.bottom-4)continue; if(dir==="up"&&r.bottom>a.top+4)continue;
+      const main=(dir==="left"||dir==="right")?Math.abs(dx):Math.abs(dy),side=(dir==="left"||dir==="right")?Math.abs(dy):Math.abs(dx);
+      const score=main+side*((dir==="up"||dir==="down")?0.6:3);
+      if(score<bs){bs=score;best=el}}
+    if(best){best.focus({preventScroll:true});best.scrollIntoView({block:"center",inline:"nearest",behavior:"smooth"})}
+  }
+  addEventListener("keydown",e=>{
+    const k=e.key,code=e.keyCode;
+    if(document.querySelector('#book-ov.on,#onb.on'))return;
+    if(e.target&&/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&!/ArrowUp|ArrowDown|Escape/.test(k))return;
+    const map={ArrowRight:"right",ArrowLeft:"left",ArrowUp:"up",ArrowDown:"down"};
+    if(map[k]){e.preventDefault();move(map[k]);return}
+    if(k==="Escape"||k==="Backspace"||k==="GoBack"||code===10009||code===461){e.preventDefault();history.back();}
+  });
+  document.querySelector('#side a[href="#search"]').addEventListener("click",e=>{e.preventDefault();const q=document.getElementById("q");q.focus()});
+  addEventListener("hashchange",()=>setTimeout(()=>{const h=location.hash.split("/")[0]||"#home";
+    document.querySelectorAll("#side a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")===h));
+    const f=[...document.querySelectorAll('main .view.on a[href], main .view.on button')].find(vis); f&&f.focus({preventScroll:true})},120));
+  setTimeout(()=>{const f=[...document.querySelectorAll('main a[href], main button')].find(vis);f&&f.focus()},900);
 })();
 </script>
 </body>

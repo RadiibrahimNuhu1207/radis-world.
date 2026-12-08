@@ -145,14 +145,14 @@ def api_unsubscribe(request):
 
 def manifest(request):
     data = {
-        "name": "Radi's World", "short_name": "Radi's World",
+        "name": "Radi", "short_name": "Radi",
         "description": "Stories, history, books, audiobooks, comics and art by Radi the Storyteller.",
         "lang": "en", "start_url": "/", "scope": "/", "display": "standalone", "orientation": "any",
         "background_color": "#0B0F1A", "theme_color": "#0B0F1A",
         "icons": [
-            {"src": static("world/icons/icon-192.png") + "?v=3", "sizes": "192x192", "type": "image/png"},
-            {"src": static("world/icons/icon-512.png") + "?v=3", "sizes": "512x512", "type": "image/png"},
-            {"src": static("world/icons/icon-maskable-512.png") + "?v=3", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+            {"src": static("world/icons/icon-192.png") + "?v=4", "sizes": "192x192", "type": "image/png"},
+            {"src": static("world/icons/icon-512.png") + "?v=4", "sizes": "512x512", "type": "image/png"},
+            {"src": static("world/icons/icon-maskable-512.png") + "?v=4", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
         ],
     }
     return JsonResponse(data, content_type="application/manifest+json", json_dumps_params={"ensure_ascii": False})
