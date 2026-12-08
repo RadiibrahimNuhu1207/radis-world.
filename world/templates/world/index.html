@@ -569,18 +569,19 @@ body.nx.tv .row-h:focus h2{color:var(--blue-hi)}
 @media (max-width:700px){ .rw{width:34px;height:34px} }
 body.nx.tv .side .side-logo .rw{width:52px;height:52px}
 #splash{position:fixed;inset:0;z-index:9999;background:#0B0F1A;display:flex;align-items:center;justify-content:center;transition:opacity .45s ease}
-#splash span{font-family:"Bebas Neue",Impact,sans-serif;color:#F4F8FF;font-size:clamp(54px,13vw,150px);letter-spacing:.02em;line-height:1;white-space:nowrap;
-  clip-path:inset(0 100% 0 0);animation:rwwrite 1.5s cubic-bezier(.6,0,.3,1) .1s forwards;animation-play-state:paused}
-#splash.go span{animation-play-state:running}
+#splash .t{display:flex;overflow:hidden;font-family:"Bebas Neue",Impact,sans-serif;color:#F4F8FF;font-size:clamp(56px,19vw,140px);line-height:1.05;white-space:nowrap;letter-spacing:.07em}
+#splash .c{display:inline-block;transform:translateY(105%)}
+#splash.go .t{animation:rwtight 2.2s cubic-bezier(.2,.7,.2,1) forwards}
+#splash.go .c{animation:rwup .6s cubic-bezier(.2,.8,.2,1) forwards}
 #splash.out{opacity:0;pointer-events:none}
-@keyframes rwwrite{to{clip-path:inset(0 0 0 0)}}
-@media (prefers-reduced-motion:reduce){ #splash span{animation:none;clip-path:none} }
+@keyframes rwup{to{transform:none}} @keyframes rwtight{to{letter-spacing:.02em}}
+@media (prefers-reduced-motion:reduce){ #splash .c{transform:none;animation:none!important} #splash .t{animation:none!important} }
 </style>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><span>RADI'S WORLD</span></div>
+<div id="splash" aria-hidden="true"><div class="t"><span class="c" style="animation-delay:0.00s">R</span><span class="c" style="animation-delay:0.07s">A</span><span class="c" style="animation-delay:0.14s">D</span><span class="c" style="animation-delay:0.21s">I</span><span class="c" style="animation-delay:0.28s">'</span><span class="c" style="animation-delay:0.35s">S</span><span class="c" style="animation-delay:0.42s">&nbsp;</span><span class="c" style="animation-delay:0.49s">W</span><span class="c" style="animation-delay:0.56s">O</span><span class="c" style="animation-delay:0.63s">R</span><span class="c" style="animation-delay:0.70s">L</span><span class="c" style="animation-delay:0.77s">D</span></div></div>
 <script>(function(){var s=document.getElementById("splash");try{if(sessionStorage.getItem("rw_splash")){s.remove();return}sessionStorage.setItem("rw_splash","1")}catch(e){}
-var t=matchMedia("(prefers-reduced-motion:reduce)").matches?900:2000,d=0;function go(){if(d)return;d=1;s.classList.add("go");setTimeout(function(){s.classList.add("out");setTimeout(function(){s.remove()},500)},t)}
+var t=matchMedia("(prefers-reduced-motion:reduce)").matches?1000:2300,d=0;var v=new Audio("{% static 'world/sfx/radis-world.mp3' %}");v.preload="auto";function go(){if(d)return;d=1;s.classList.add("go");try{var q=v.play();if(q)q.catch(function(){})}catch(e){}setTimeout(function(){s.classList.add("out");setTimeout(function(){s.remove()},500)},t)}
 try{document.fonts.load('1em "Bebas Neue"').then(go,go)}catch(e){go()}setTimeout(go,800)})();</script>
 <script>
 (function(){try{
