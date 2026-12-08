@@ -1024,7 +1024,7 @@ function loadFont(l){ const f = LANG_FONT[l]; if(!f || loadedFonts[l]) return; l
   const k = document.createElement("link"); k.rel = "stylesheet"; k.href = `https://fonts.googleapis.com/css2?family=${f[1]}&family=${f[3]}&display=swap`; document.head.appendChild(k); }
 function applyStatic(){
   document.documentElement.lang = LANG; document.documentElement.dir = LANG === "ar" ? "rtl" : "ltr";
-  document.body.className = LANG; loadFont(LANG);
+  ["ar","ko","ja","zh","en","sw","fr","es","pt","de","hi","tr","ru","it"].forEach(c=>document.body.classList.remove(c)); document.body.classList.remove(...[...document.body.classList].filter(c=>c.length<=3&&c!=="nx"&&c!=="tv")); document.body.classList.add(LANG); loadFont(LANG);
   $$("[data-i]").forEach(el => el.textContent = t(el.dataset.i));
   $$("[data-ph]").forEach(el => el.placeholder = t(el.dataset.ph));
   $$("[data-title]").forEach(el => { el.title = t(el.dataset.title); el.setAttribute("aria-label", t(el.dataset.title)); });
