@@ -1,0 +1,233 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Radi's World — Sign in</title>
+<meta name="description" content="Stories, history, books, audiobooks, comics and art by Radi the Storyteller.">
+<meta name="theme-color" content="#0B0F1A">
+<link rel="icon" href="{% static 'world/icons/icon-32.png' %}?v=5">
+<link rel="apple-touch-icon" href="{% static 'world/icons/icon-180.png' %}?v=5">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&display=swap" rel="stylesheet">
+<style>
+:root{--night:#0B0F1A;--card:#121A2A;--s1:#182236;--line:rgba(244,248,255,.12);--ink:#F4F8FF;--mist:#A9B6CC;--gold:#F2B84B;--blue:#4DA3FF;--blue-hi:#7CBCFF;--err:#FF8A80;
+  --sans:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;--display:"Newsreader",Georgia,serif}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--night);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit}
+/* the wall of story characters behind everything */
+.wall{position:fixed;inset:-10vh -10vw;display:grid;grid-template-columns:repeat(8,1fr);gap:10px;transform:rotate(-8deg);opacity:.62;filter:saturate(1.05);z-index:0;pointer-events:none}
+.wall .col{display:flex;flex-direction:column;gap:10px;animation:drift 70s linear infinite}
+.wall .col:nth-child(even){animation-direction:reverse;animation-duration:90s}
+.wall img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}
+@keyframes drift{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+.shade{position:fixed;inset:0;z-index:1;background:radial-gradient(75% 65% at 50% 45%,rgba(11,15,26,.45),rgba(11,15,26,.92) 80%),linear-gradient(180deg,rgba(11,15,26,.2),rgba(11,15,26,.85))}
+@media (prefers-reduced-motion:reduce){ .wall .col{animation:none} }
+.top{position:absolute;top:0;right:0;z-index:3;padding:16px max(16px,env(safe-area-inset-right))}
+.top select{background:rgba(18,26,42,.8);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 12px;font-size:13px;font-weight:600}
+main{position:relative;z-index:2;min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:1fr minmax(340px,440px);gap:clamp(24px,6vw,90px);align-items:center;
+  max-width:1120px;margin:0 auto;padding:clamp(70px,10vh,110px) clamp(18px,4vw,40px) 40px}
+.brand img{width:clamp(96px,12vw,150px);height:auto;border-radius:28px;box-shadow:0 20px 60px rgba(0,0,0,.55),0 0 0 1px rgba(242,184,75,.25)}
+.brand h1{font-family:var(--display);font-weight:600;font-size:clamp(44px,6vw,76px);line-height:1;margin:22px 0 0;letter-spacing:-.01em}
+.brand h1 b{color:var(--gold);font-style:italic;font-weight:500}
+.brand p{color:#D3DCEA;font-size:clamp(16px,1.6vw,19px);line-height:1.5;max-width:30ch;margin:16px 0 0}
+.brand ul{list-style:none;padding:0;margin:22px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+.brand li{font-size:13px;font-weight:700;color:var(--ink);padding:7px 12px;border-radius:999px;background:rgba(244,248,255,.08);box-shadow:0 0 0 1px var(--line)}
+.card{background:rgba(18,26,42,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px var(--line);padding:clamp(20px,3vw,30px)}
+.tabs{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--s1);box-shadow:0 0 0 1px var(--line);margin-bottom:22px}
+.tabs button{flex:1;border:0;background:none;color:var(--mist);font-weight:700;padding:11px;border-radius:999px;cursor:pointer;font-size:14.5px}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--night)}
+.tabs[hidden]{display:none}
+form,.step{display:flex;flex-direction:column;gap:15px}
+[hidden]{display:none!important}
+h2{font-family:var(--display);font-weight:600;font-size:28px;margin:0;line-height:1.1}
+.sub{color:var(--mist);margin:-6px 0 2px;font-size:14.5px;line-height:1.45}
+label{display:flex;flex-direction:column;gap:7px;font-weight:700;font-size:14px}
+input,select.f{font-weight:500;font-size:16px;color:var(--ink);background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:13px 14px;width:100%}
+input:focus,select.f:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:transparent}
+select.f{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--mist) 50%),linear-gradient(135deg,var(--mist) 50%,transparent 50%);
+  background-position:calc(100% - 20px) 55%,calc(100% - 15px) 55%;background-size:5px 5px;background-repeat:no-repeat;padding-right:40px}
+small{font-weight:500;color:var(--mist);font-size:12.5px;line-height:1.4}
+.pw{position:relative}
+.pw input{padding-right:72px}
+.pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--blue-hi);font-size:13px;font-weight:700;cursor:pointer;padding:8px}
+.err{color:var(--err);font-size:14px;margin:0;min-height:1.2em}
+.go{border:0;border-radius:999px;padding:15px;font-weight:800;font-size:15.5px;cursor:pointer;background:var(--gold);color:#1A1206;transition:transform .1s,filter .15s}
+.go:hover{filter:brightness(1.06)} .go:active{transform:scale(.98)} .go:disabled{opacity:.6;cursor:wait}
+.row{display:flex;gap:10px} .row .go{flex:1}
+.back{border:0;background:rgba(244,248,255,.08);color:var(--ink);border-radius:999px;padding:15px 20px;font-weight:700;cursor:pointer}
+.link{border:0;background:none;color:var(--blue-hi);font-weight:600;cursor:pointer;align-self:center;padding:6px}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:2px}
+.dots i{width:22px;height:4px;border-radius:4px;background:var(--line)} .dots i.on{background:var(--gold)}
+.qq{font-weight:700;font-size:17px;margin:0;padding:12px 14px;border-radius:12px;background:rgba(242,184,75,.1);box-shadow:0 0 0 1px rgba(242,184,75,.3)}
+.pick-wrap{max-height:min(46vh,420px);overflow-y:auto;margin:0 -6px;padding:0 6px 6px;scrollbar-width:thin}
+.gh{font-size:13px;font-weight:700;color:var(--mist);margin:14px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:10px}
+.ava{border:0;background:none;padding:0;cursor:pointer;color:var(--mist);font-size:11.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:5px}
+.ava img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;outline:3px solid transparent;outline-offset:2px;transition:transform .15s,outline-color .15s}
+.ava:hover img{transform:scale(1.05)} .ava[aria-pressed="true"] img{outline-color:var(--gold)} .ava[aria-pressed="true"]{color:var(--ink)}
+.chosen{display:flex;align-items:center;gap:12px}
+.chosen img{width:56px;height:56px;border-radius:12px;object-fit:cover;box-shadow:0 0 0 2px var(--gold)}
+.foot{position:relative;z-index:2;text-align:center;color:var(--mist);font-size:12.5px;padding:0 16px 24px}
+.foot a{color:var(--mist)}
+@media (max-width:820px){
+  main{grid-template-columns:1fr;gap:26px;padding-top:64px;align-items:start}
+  .brand{text-align:center} .brand p{margin-inline:auto} .brand ul{justify-content:center} .brand img{width:96px;border-radius:22px}
+  .brand h1{font-size:44px;margin-top:14px} .brand ul{display:none}
+  .wall{grid-template-columns:repeat(5,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="wall" aria-hidden="true">{% for c in "01234567" %}<div class="col">{% for s in wall %}<img src="{{ s }}" alt="" loading="lazy">{% endfor %}{% for s in wall %}<img src="{{ s }}" alt="" loading="lazy">{% endfor %}</div>{% endfor %}</div>
+<div class="shade"></div>
+<div class="top"><select id="lang" aria-label="Language"></select></div>
+<main>
+  <section class="brand">
+    <img src="{% static 'world/icons/icon-512.png' %}?v=5" alt="Radi's World">
+    <h1>Radi's <b>World</b></h1>
+    <p data-i="gate_p"></p>
+    <ul><li data-i="stories_short"></li><li data-i="history"></li><li data-i="books"></li><li data-i="audiobooks"></li><li data-i="comics"></li><li data-i="art"></li></ul>
+  </section>
+  <section class="card">
+    <div class="tabs" role="tablist"><button data-tab="up" role="tab" data-i="create_account"></button><button data-tab="in" role="tab" data-i="sign_in"></button></div>
+
+    <form id="f-in" novalidate>
+      <h2 data-i="gate_welcome_back"></h2>
+      <label><span data-i="your_name"></span><input name="name" autocomplete="username" required maxlength="30"></label>
+      <label><span data-i="password"></span><span class="pw"><input name="password" type="password" autocomplete="current-password" required><button type="button" class="eye" data-i="show"></button></span></label>
+      <p class="err" role="alert"></p>
+      <button class="go" data-i="sign_in"></button>
+      <button type="button" class="link" data-go="forgot" data-i="forgot_password"></button>
+    </form>
+
+    <div id="f-up">
+      <form class="step" data-step="1" novalidate>
+        <h2 data-i="gate_join"></h2><p class="sub" data-i="gate_join_p"></p>
+        <label><span data-i="choose_name"></span><input name="name" autocomplete="username" required minlength="3" maxlength="30"><small data-i="name_hint"></small></label>
+        <label><span data-i="password"></span><span class="pw"><input name="password" type="password" autocomplete="new-password" required minlength="6"><button type="button" class="eye" data-i="show"></button></span><small data-i="pw_hint"></small></label>
+        <p class="err" role="alert"></p>
+        <button class="go" data-i="acc_continue"></button>
+      </form>
+      <form class="step" data-step="2" novalidate hidden>
+        <h2 data-i="security_q"></h2><p class="sub" data-i="security_hint"></p>
+        <label><span data-i="choose_question"></span><select class="f" name="question" id="q-sel"></select></label>
+        <label id="own-wrap" hidden><span data-i="own_q_label"></span><input name="own_question" maxlength="150" autocomplete="off"><small data-i="own_q_hint"></small></label>
+        <label><span data-i="your_answer"></span><input name="answer" autocomplete="off" required><small data-i="answer_hint"></small></label>
+        <p class="err" role="alert"></p>
+        <div class="row"><button type="button" class="back" data-back="1">‹</button><button class="go" data-i="next_pick_picture"></button></div>
+      </form>
+      <div class="step" data-step="3" hidden>
+        <div class="chosen"><img id="chosen-img" alt="" hidden><div><h2 data-i="pick_picture"></h2><p class="sub" style="margin:4px 0 0" data-i="pick_p"></p></div></div>
+        <div class="pick-wrap" id="pick"></div>
+        <p class="err" role="alert"></p>
+        <div class="row"><button type="button" class="back" data-back="2">‹</button><button class="go" id="create" data-i="create_account"></button></div>
+      </div>
+      <div class="dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+    </div>
+
+    <form id="f-forgot" novalidate hidden>
+      <h2 data-i="forgot_password"></h2><p class="sub" data-i="forgot_p"></p>
+      <label><span data-i="your_name"></span><input name="name" autocomplete="username" required></label>
+      <div id="fq" hidden style="display:flex;flex-direction:column;gap:15px">
+        <p class="qq" id="fq-text"></p>
+        <label><span data-i="your_answer"></span><input name="answer" autocomplete="off"></label>
+        <label><span data-i="new_password"></span><span class="pw"><input name="password" type="password" autocomplete="new-password"><button type="button" class="eye" data-i="show"></button></span><small data-i="pw_hint"></small></label>
+      </div>
+      <p class="err" role="alert"></p>
+      <button class="go" id="fg-go" data-i="acc_continue"></button>
+      <button type="button" class="link" data-go="in" data-i="back_sign_in"></button>
+    </form>
+  </section>
+</main>
+<div class="foot">© Radi the Storyteller · <a href="/privacy/">Privacy</a></div>
+
+{{ avatars|json_script:"avatars" }}{{ questions|json_script:"questions" }}
+<script src="{% static 'world/i18n.js' %}?v=11"></script>
+<script>
+(function(){
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const AV = JSON.parse($("#avatars").textContent), QS = JSON.parse($("#questions").textContent);
+const get = (k, d) => { try{ const v = localStorage.getItem("rw:" + k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } };
+const set = (k, v) => { try{ localStorage.setItem("rw:" + k, JSON.stringify(v)); }catch(e){} };
+let LANG = get("lang", null) || (LANGS.includes((navigator.language || "en").slice(0, 2)) ? navigator.language.slice(0, 2) : "en");
+const t = k => (I18N[LANG] && I18N[LANG][k]) || I18N.en[k] || k;
+const csrf = () => { const m = document.cookie.match(/csrftoken=([^;]+)/); return m ? m[1] : ""; };
+function paint(){
+  document.documentElement.lang = LANG; document.documentElement.dir = LANG === "ar" ? "rtl" : "ltr";
+  $$("[data-i]").forEach(e => e.textContent = t(e.dataset.i));
+  $("#q-sel").innerHTML = QS.map(k => `<option value="${k}">${t("q_" + k)}</option>`).join("") + `<option value="own">${t("own_question")}</option>`;
+  drawPick();
+}
+$("#lang").innerHTML = LANGS.map(l => `<option value="${l}">${LANG_NAMES[l]}</option>`).join(""); $("#lang").value = LANG;
+$("#lang").onchange = e => { LANG = e.target.value; set("lang", LANG); paint(); };
+
+/* screens */
+function show(k){
+  $("#f-in").hidden = k !== "in"; $("#f-up").hidden = k !== "up"; $("#f-forgot").hidden = k !== "forgot";
+  $(".tabs").hidden = k === "forgot";
+  $$(".tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === k));
+  const f = { in: "#f-in input", up: '#f-up [data-step="1"] input', forgot: "#f-forgot input" }[k]; setTimeout(() => $(f) && $(f).focus(), 30);
+}
+function step(n){ $$("#f-up .step").forEach(s => s.hidden = +s.dataset.step !== n); $$(".dots i").forEach((d, i) => d.classList.toggle("on", i < n));
+  const i = $(`#f-up [data-step="${n}"] input`); if(i) i.focus(); }
+$$(".tabs button").forEach(b => b.onclick = () => show(b.dataset.tab));
+document.addEventListener("click", e => {
+  const g = e.target.closest("[data-go]"); if(g) show(g.dataset.go);
+  const b = e.target.closest("[data-back]"); if(b) step(+b.dataset.back);
+  const eye = e.target.closest(".eye"); if(eye){ const i = eye.previousElementSibling; i.type = i.type === "password" ? "text" : "password"; eye.textContent = t(i.type === "password" ? "show" : "hide"); }
+});
+$("#q-sel").onchange = e => { $("#own-wrap").hidden = e.target.value !== "own"; if(e.target.value === "own") $("#own-wrap input").focus(); };
+
+async function api(path, body){
+  const r = await fetch("/api/account/" + path + "/", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json", "X-CSRFToken": csrf() }, body: JSON.stringify(body) });
+  let d = {}; try{ d = await r.json(); }catch(e){}
+  if(!r.ok || !d.ok) throw d.error ? d : { error: "generic" }; return d;
+}
+const msg = e => typeof e === "string" ? e : e.error === "weak_password" ? t("err_weak_password") : t("err_" + (e.error || "generic"));
+const fail = (el, e) => { el.querySelector(".err").textContent = e ? msg(e) : ""; };
+const busy = (el, on) => el.querySelectorAll("button").forEach(b => b.disabled = on);
+const enter = () => { set("member", true); location.replace("/" + location.hash); };
+
+$("#f-in").onsubmit = async e => { e.preventDefault(); const f = e.target, d = Object.fromEntries(new FormData(f)); fail(f); busy(f, true);
+  try{ await api("login", d); enter(); }catch(x){ fail(f, x); busy(f, false); } };
+
+const acc = {};
+$('#f-up [data-step="1"]').onsubmit = e => { e.preventDefault(); const f = e.target, d = Object.fromEntries(new FormData(f)); fail(f);
+  if(!/^[\w.\- ]{3,30}$/.test(d.name.trim())) return fail(f, t("err_bad_name"));
+  if(d.password.length < 6 || /^\d+$/.test(d.password)) return fail(f, t("err_weak_password"));
+  Object.assign(acc, d); step(2); };
+$('#f-up [data-step="2"]').onsubmit = e => { e.preventDefault(); const f = e.target, d = Object.fromEntries(new FormData(f)); fail(f);
+  if(d.question === "own" && (d.own_question || "").trim().length < 6) return fail(f, t("err_bad_question"));
+  if(d.answer.trim().length < 2) return fail(f, t("err_bad_answer"));
+  Object.assign(acc, d); step(3); };
+let pick = "";
+function drawPick(){
+  const groups = [["story", t("ava_story")], ["new", t("ava_new")], ["animals", t("ava_animals")], ["orig", t("ava_orig")]];
+  $("#pick").innerHTML = groups.map(([g, label]) => { const it = AV.filter(v => v.group === g); if(!it.length) return "";
+    return `<div class="gh">${label}</div><div class="grid">${it.map(v => `<button type="button" class="ava" data-ava="${v.id}" aria-pressed="${v.id === pick}"><img src="${v.src}" alt="" loading="lazy"><span>${v.name}</span></button>`).join("")}</div>`; }).join("");
+}
+$("#pick").onclick = e => { const b = e.target.closest("[data-ava]"); if(!b) return; pick = b.dataset.ava;
+  $$("#pick [data-ava]").forEach(x => x.setAttribute("aria-pressed", x === b)); const im = $("#chosen-img"); im.src = b.querySelector("img").src; im.hidden = false; };
+$("#create").onclick = async () => { const s = $('#f-up [data-step="3"]'); fail(s); busy(s, true);
+  try{ await api("signup", { ...acc, avatar: pick }); enter(); }
+  catch(x){ busy(s, false); if(["name_taken", "bad_name", "weak_password"].includes(x.error)){ step(1); fail($('#f-up [data-step="1"]'), x); }
+    else if(["bad_answer", "bad_question"].includes(x.error)){ step(2); fail($('#f-up [data-step="2"]'), x); } else fail(s, x); } };
+
+let fstep = 1;
+$("#f-forgot").onsubmit = async e => { e.preventDefault(); const f = e.target, d = Object.fromEntries(new FormData(f)); fail(f); busy(f, true);
+  try{
+    if(fstep === 1){ const r = await api("forgot", { name: d.name }); $("#fq-text").textContent = QS.includes(r.question) ? t("q_" + r.question) : r.question;
+      $("#fq").hidden = false; $("#fg-go").textContent = t("set_new_password"); fstep = 2; f.querySelector('[name="answer"]').focus(); }
+    else { await api("reset", d); enter(); }
+  }catch(x){ fail(f, x); }
+  busy(f, false); };
+
+paint(); show(get("member", false) ? "in" : "up");
+if("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+})();
+</script>
+</body>
+</html>

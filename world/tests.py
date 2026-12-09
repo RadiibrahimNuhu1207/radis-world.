@@ -67,3 +67,22 @@ class VisitTests(TestCase):
         self.client.post("/api/hit/", json.dumps({"k": "Book · b:x"}), content_type="application/json", **UA)
         self.assertEqual(Visit.objects.filter(item="Book · b:x").count(), 1)
         self.assertEqual(Visit.objects.values("visitor").distinct().count(), 1)
+
+
+class GateTests(TestCase):
+    def test_visitors_see_sign_in_first(self):
+        r = self.client.get("/", **UA)
+        self.assertContains(r, "f-up")
+        self.assertEqual(self.client.get("/api/data/").status_code, 401)
+        User.objects.create_user("Neema", password="kisima42")
+        self.client.login(username="Neema", password="kisima42")
+        self.assertNotContains(self.client.get("/", **UA), 'id="f-up"')
+        self.assertEqual(self.client.get("/api/data/").status_code, 200)
+
+    def test_own_security_question(self):
+        b = dict(name="Juma", password="kisima42", question="own", own_question="Jina la mbuzi wa babu?", answer="Bonge")
+        r = self.client.post("/api/account/signup/", json.dumps(b), content_type="application/json", **UA)
+        self.assertEqual(r.json()["me"]["question"], "Jina la mbuzi wa babu?")
+        b2 = dict(b, name="Ali", own_question="no")
+        r = self.client.post("/api/account/signup/", json.dumps(b2), content_type="application/json", **UA)
+        self.assertEqual(r.json()["error"], "bad_question")
