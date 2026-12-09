@@ -222,3 +222,86 @@ class ArtworkAdmin(admin.ModelAdmin):
     @admin.display(description="")
     def thumb(self, o):
         return format_html('<img src="{}" style="height:40px;border-radius:4px">', o.image.url) if o.image else ""
+
+
+# ---------------------------------------------------------------- members and visitors
+from datetime import timedelta
+
+from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
+from django.contrib.auth.models import User
+from django.db.models import Count
+from django.templatetags.static import static
+from django.utils import timezone
+
+from .models import Profile, Visit
+
+
+class ProfileInline(admin.StackedInline):
+    model = Profile
+    can_delete = False
+    fields = ("avatar", "question")
+    readonly_fields = ("avatar", "question")
+    verbose_name_plural = "Profile (avatar and security question; the answer is stored scrambled and cannot be read)"
+
+
+admin.site.unregister(User)
+
+
+@admin.register(User)
+class MemberAdmin(BaseUserAdmin):
+    inlines = [ProfileInline]
+    list_display = ("pic", "username", "date_joined", "last_login", "visit_count", "is_staff")
+    list_display_links = ("pic", "username")
+    ordering = ("-date_joined",)
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).select_related("profile").annotate(n_visits=Count("visits"))
+
+    @admin.display(description="")
+    def pic(self, u):
+        p = getattr(u, "profile", None)
+        if p and p.avatar:
+            return format_html('<img src="{}" style="width:36px;height:36px;border-radius:8px;object-fit:cover">', static(f"world/avatars/{p.avatar}.webp"))
+        return "—"
+
+    @admin.display(description="Visits", ordering="n_visits")
+    def visit_count(self, u):
+        return u.n_visits
+
+
+@admin.register(Visit)
+class VisitAdmin(admin.ModelAdmin):
+    list_display = ("when", "item_or_page", "who", "device", "referrer")
+    list_filter = ("day", "device")
+    search_fields = ("item", "path", "user__username", "referrer")
+    date_hierarchy = "day"
+    list_per_page = 100
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    @admin.display(description="Page or item")
+    def item_or_page(self, v):
+        return v.item or v.path
+
+    @admin.display(description="Who")
+    def who(self, v):
+        return v.user.username if v.user else f"Guest {v.visitor[:6]}"
+
+    def changelist_view(self, request, extra_context=None):
+        today = timezone.localdate()
+        def people(since):
+            return Visit.objects.filter(day__gte=since).values("visitor").distinct().count()
+        def views(since):
+            return Visit.objects.filter(day__gte=since, item="").count()
+        stats = [("Today", today), ("Last 7 days", today - timedelta(days=6)), ("Last 30 days", today - timedelta(days=29))]
+        top = (Visit.objects.filter(day__gte=today - timedelta(days=29)).exclude(item="")
+               .values("item").annotate(n=Count("id")).order_by("-n")[:10])
+        extra_context = {**(extra_context or {}),
+                         "stats": [(label, people(d), views(d)) for label, d in stats],
+                         "members": User.objects.filter(is_staff=False).count(),
+                         "top": top}
+        return super().changelist_view(request, extra_context)

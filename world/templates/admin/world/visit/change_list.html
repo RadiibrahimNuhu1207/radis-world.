@@ -1,0 +1,20 @@
+{% extends "admin/change_list.html" %}
+{% block content %}
+<div style="display:flex;flex-wrap:wrap;gap:12px;margin:0 0 18px">
+  {% for label, people, views in stats %}
+  <div style="flex:1 1 180px;padding:14px 16px;border:1px solid var(--hairline-color);border-radius:8px">
+    <div style="font-size:13px;color:var(--body-quiet-color)">{{ label }}</div>
+    <div style="font-size:26px;font-weight:700;margin-top:4px">{{ people }} <span style="font-size:14px;font-weight:400">visitors</span></div>
+    <div style="font-size:13px">{{ views }} page views</div>
+  </div>
+  {% endfor %}
+  <div style="flex:1 1 180px;padding:14px 16px;border:1px solid var(--hairline-color);border-radius:8px">
+    <div style="font-size:13px;color:var(--body-quiet-color)">Members</div>
+    <div style="font-size:26px;font-weight:700;margin-top:4px">{{ members }}</div>
+    <div style="font-size:13px"><a href="{% url 'admin:auth_user_changelist' %}">See all members</a></div>
+  </div>
+</div>
+{% if top %}<h2 style="margin:0 0 8px">Most opened in the last 30 days</h2>
+<table style="margin-bottom:20px"><tbody>{% for r in top %}<tr><td>{{ r.item }}</td><td style="text-align:right">{{ r.n }}</td></tr>{% endfor %}</tbody></table>{% endif %}
+{{ block.super }}
+{% endblock %}

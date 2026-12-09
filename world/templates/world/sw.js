@@ -1,5 +1,6 @@
 {% load static %}/* Radi's World service worker: offline app shell + daily push notifications. */
-const CACHE = "radi-v8";
+const CACHE = "radi-v9";
+const AUDIO = "radi-audio";            // audiobooks saved for offline listening (kept across updates)
 const SHELL = ["/", {% for s in shell %}"{{ s }}", {% endfor %}];
 
 self.addEventListener("install", event => {
@@ -9,7 +10,7 @@ self.addEventListener("install", event => {
 self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== AUDIO).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -42,6 +43,22 @@ self.addEventListener("fetch", event => {
     }))
   );
 });
+
+async function fromSaved(req){
+  const cache = await caches.open(AUDIO);
+  const hit = await cache.match(req.url, { ignoreSearch: true, ignoreVary: true });
+  if(!hit) return null;
+  const range = req.headers.get("range");
+  if(!range) return hit;
+  const blob = await hit.blob(), size = blob.size, m = /bytes=(\d*)-(\d*)/.exec(range);
+  let start = m && m[1] ? +m[1] : 0, end = m && m[2] ? +m[2] : size - 1;
+  if(m && !m[1] && m[2]){ start = size - +m[2]; end = size - 1; }
+  end = Math.min(end, size - 1);
+  if(start >= size) return new Response(null, { status: 416, headers: { "Content-Range": `bytes */${size}` } });
+  return new Response(blob.slice(start, end + 1), { status: 206, statusText: "Partial Content", headers: {
+    "Content-Type": hit.headers.get("Content-Type") || "audio/mpeg", "Content-Length": String(end - start + 1),
+    "Content-Range": `bytes ${start}-${end}/${size}`, "Accept-Ranges": "bytes" } });
+}
 
 self.addEventListener("push", event => {
   let d = {};
