@@ -36,6 +36,10 @@ def app_data():
 
 @ensure_csrf_cookie
 def home(request):
+    if not request.user.is_authenticated:          # members only: everyone signs in or creates an account first
+        return render(request, "world/welcome.html", {"avatars": [{"id": i, "group": g, "name": n, "src": static(f"world/avatars/{i}.webp")} for i, g, n in AVATARS],
+                                                      "questions": [k for k, _ in SECURITY_QUESTIONS],
+                                                      "wall": [static(f"world/avatars/{i}.webp") for i, g, _ in AVATARS if g == "story"]})
     return render(request, "world/index.html", {"data": {**app_data(), "me": me_dict(request.user)},
                                                 "vapid_public_key": settings.VAPID_PUBLIC_KEY})
 
@@ -123,6 +127,8 @@ def share_video(request, vid):
 
 
 def api_data(request):
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "signin"}, status=401)
     return JsonResponse(app_data(), json_dumps_params={"ensure_ascii": False})
 
 

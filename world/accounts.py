@@ -30,6 +30,15 @@ def _body(request):
         return {}
 
 
+def _question(b):
+    """A ready question key, or the member's own question written in full."""
+    q = (b.get("question") or "").strip()
+    if q in QUESTIONS:
+        return q
+    own = " ".join(str(b.get("own_question") or "").split())
+    return own if q == "own" and 6 <= len(own) <= 150 else ""
+
+
 def _err(code, status=400, **extra):
     return JsonResponse({"ok": False, "error": code, **extra}, status=status)
 
@@ -79,10 +88,12 @@ def _check_password(pw, user=None):
 def signup(request):
     b = _body(request)
     name, pw = (b.get("name") or "").strip(), b.get("password") or ""
-    q, ans, av = b.get("question"), _norm(b.get("answer")), b.get("avatar") or ""
+    q, ans, av = _question(b), _norm(b.get("answer")), b.get("avatar") or ""
     if not NAME_RE.match(name):
         return _err("bad_name")
-    if q not in QUESTIONS or len(ans) < 2:
+    if not q:
+        return _err("bad_question")
+    if len(ans) < 2:
         return _err("bad_answer")
     if av and av not in AVATAR_IDS:
         av = ""
@@ -172,10 +183,10 @@ def update_profile(request):
         p.avatar = b["avatar"]; fields.append("avatar")
     if isinstance(b.get("data"), dict) and len(json.dumps(b["data"])) < 60000:
         p.data = b["data"]; fields.append("data")
-    if b.get("question") in QUESTIONS and len(_norm(b.get("answer"))) >= 2:
+    if _question(b) and len(_norm(b.get("answer"))) >= 2:
         if not request.user.check_password(b.get("password") or ""):
             return _err("wrong_login", 401)
-        p.question, p.answer_hash = b["question"], make_password(_norm(b["answer"])); fields += ["question", "answer_hash"]
+        p.question, p.answer_hash = _question(b), make_password(_norm(b["answer"])); fields += ["question", "answer_hash"]
     if fields:
         p.save(update_fields=fields)
     return JsonResponse({"ok": True, "me": me_dict(request.user)})

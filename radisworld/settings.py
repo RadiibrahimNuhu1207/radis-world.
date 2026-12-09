@@ -81,6 +81,8 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 
+SESSION_COOKIE_AGE = 60 * 60 * 24 * 365   # members stay signed in for a year on their device
+
 LANGUAGE_CODE = "en"
 TIME_ZONE = "Africa/Dar_es_Salaam"
 USE_I18N = True
@@ -116,3 +118,4 @@ FILE_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
 
 OPENAI_API_KEY = env("OPENAI_API_KEY", "")
 OPENAI_IMAGE_MODEL = env("OPENAI_IMAGE_MODEL", "gpt-image-1")
+SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"

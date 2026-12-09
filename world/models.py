@@ -423,7 +423,8 @@ class Profile(models.Model):
     """Extra details for a site member: avatar and the security question used to reset a forgotten password."""
     user = models.OneToOneField("auth.User", on_delete=models.CASCADE, related_name="profile")
     avatar = models.CharField(max_length=40, blank=True)
-    question = models.CharField("Security question", max_length=20, choices=SECURITY_QUESTIONS)
+    question = models.CharField("Security question", max_length=200,
+                                help_text="One of the ready questions (pet, town, school, friend, food, teacher) or the member's own question.")
     answer_hash = models.CharField(max_length=200, editable=False)
     failed = models.PositiveSmallIntegerField(default=0, editable=False)
     locked_until = models.DateTimeField(null=True, blank=True, editable=False)

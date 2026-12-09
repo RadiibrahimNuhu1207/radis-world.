@@ -841,7 +841,7 @@ try{document.fonts.load('1em "Bebas Neue"').then(go,go)}catch(e){go()}setTimeout
 <div class="amb-mini" id="amb-mini" hidden><i></i><span></span><button data-amb-stop aria-label="Stop">✕</button></div>
 
 {{ data|json_script:"app-data" }}
-<script src="{% static 'world/i18n.js' %}"></script>
+<script src="{% static 'world/i18n.js' %}?v=11"></script>
 <script>
 "use strict";
 const DATA = JSON.parse(document.getElementById("app-data").textContent);
@@ -1593,14 +1593,14 @@ function accountSheet(tab = "in"){
   let step = 1;
   fFg.onsubmit = async ev => { ev.preventDefault(); const d = Object.fromEntries(new FormData(fFg)); busy(fFg, true); fail(fFg, "");
     try{
-      if(step === 1){ const r = await api("forgot", { name: d.name }); fFg.querySelector(".acc-qq").textContent = t("q_" + r.question);
+      if(step === 1){ const r = await api("forgot", { name: d.name }); fFg.querySelector(".acc-qq").textContent = (DATA.questions || []).some(q => q[0] === r.question) ? t("q_" + r.question) : r.question;
         fFg.querySelector(".acc-q").hidden = false; fFg.querySelector('[name="answer"]').focus(); fFg.querySelector(".btn").textContent = t("set_new_password"); step = 2; }
       else { const r = await api("reset", d); signedIn(r.me, t("password_changed")); }
     }catch(e){ fail(fFg, e); }
     busy(fFg, false); };
 }
 function avatarGrid(sel){
-  const groups = [["story", t("ava_story")], ["orig", t("ava_orig")]];
+  const groups = [["story", t("ava_story")], ["new", t("ava_new")], ["animals", t("ava_animals")], ["orig", t("ava_orig")]];
   return groups.map(([g, label]) => { const items = (DATA.avatars || []).filter(v => v.group === g); if(!items.length) return "";
     return `<h3 class="ava-gh">${label}</h3><div class="ava-grid">${items.map(v => `<button type="button" class="ava" data-ava="${v.id}" aria-pressed="${v.id === sel}" title="${esc(v.name)}">
       <img src="${v.src}" alt="" loading="lazy"><span>${esc(v.name)}</span></button>`).join("")}</div>`; }).join("");
@@ -1619,7 +1619,7 @@ function profileSheet(){
     $$(".prof [data-ava]").forEach(x => x.setAttribute("aria-pressed", x === b));
     try{ const r = await api("profile", { avatar: b.dataset.ava }); ME = r.me; paintMe(); $(".prof-pic").outerHTML = avaImg(ME.avatar, "prof-pic"); toast(t("picture_saved")); }catch(e){ toast(errText(e)); } });
   $("#acc-out").onclick = async () => { try{ await api("profile", { data: myData() }); await api("logout", {}); }catch(e){}
-    ME = null; paintMe(); closeSheet(); toast(t("signed_out")); };
+    ME = null; location.replace("/"); };
 }
 /* counts what people open, so Radi can see it in admin */
 function hit(k){ if(!navigator.onLine) return; fetch("/api/hit/", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json", "X-CSRFToken": csrf() },

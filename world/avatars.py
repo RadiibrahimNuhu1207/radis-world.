@@ -9,9 +9,22 @@ AVATARS = [
     ("s-mariam", "story", "Mariam"), ("s-mwalimu", "story", "Mwalimu"), ("s-bibi", "story", "Bibi"),
     ("s-shardia", "story", "Shardia"), ("s-king-sense", "story", "King of Sense"), ("s-bwana-hoi", "story", "Bwana Hoi"),
     ("s-zawadi", "story", "Zawadi"), ("o-listener", "orig", "Little listener"), ("o-fisherman", "orig", "Old fisherman"),
-    ("o-lion", "orig", "Lion"), ("o-elephant", "orig", "Elephant"), ("o-giraffe", "orig", "Giraffe"),
-    ("o-zebra", "orig", "Zebra"), ("o-leopard", "orig", "Leopard cub"), ("o-owl", "orig", "Owl"),
+    ("o-lion", "animals", "Lion"), ("o-elephant", "animals", "Elephant"), ("o-giraffe", "animals", "Giraffe"),
+    ("o-zebra", "animals", "Zebra"), ("o-leopard", "animals", "Leopard cub"), ("o-owl", "animals", "Owl"),
     ("o-robot", "orig", "Robot"), ("o-astronaut", "orig", "Astronaut"), ("o-baobab", "orig", "Baobab"),
-    ("o-drum", "orig", "Drum"), ("o-moon", "orig", "Moon"), ("o-chameleon", "orig", "Chameleon"),
+    ("o-drum", "orig", "Drum"), ("o-moon", "orig", "Moon"), ("o-chameleon", "animals", "Chameleon"),
 ]
+AVATARS += [
+    ("o-hippo", "animals", "Hippo"), ("o-rhino", "animals", "Rhino"), ("o-cheetah", "animals", "Cheetah"),
+    ("o-monkey", "animals", "Monkey"), ("o-gorilla", "animals", "Gorilla"), ("o-flamingo", "animals", "Flamingo"),
+    ("o-crocodile", "animals", "Crocodile"), ("o-ostrich", "animals", "Ostrich"), ("o-buffalo", "animals", "Buffalo"),
+    ("o-tortoise", "animals", "Tortoise"), ("o-eagle", "animals", "Fish eagle"), ("o-meerkat", "animals", "Meerkat"),
+]
+AVATARS += [
+    ("n-griot", "new", "Young griot"), ("n-footballer", "new", "Footballer"), ("n-astronaut", "new", "Astronaut"),
+    ("n-doctor", "new", "Doctor"), ("n-mama", "new", "Market mama"), ("n-dj", "new", "DJ"),
+    ("n-pilot", "new", "Pilot"), ("n-babu", "new", "Babu storyteller"), ("n-scientist", "new", "Scientist"),
+    ("n-fisher", "new", "Fisherman"), ("n-dancer", "new", "Dancer"), ("n-inventor", "new", "Inventor"),
+]
+AVATARS.sort(key=lambda a: ["story", "new", "animals", "orig"].index(a[1]))
 AVATAR_IDS = {a[0] for a in AVATARS}
