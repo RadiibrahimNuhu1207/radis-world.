@@ -406,3 +406,46 @@ class PushSubscription(models.Model):
 
     def __str__(self):
         return self.endpoint[:60]
+
+
+# ---------------------------------------------------------------- accounts and visits
+SECURITY_QUESTIONS = [
+    ("pet", "What was the name of your first pet?"),
+    ("town", "In which town were you born?"),
+    ("school", "What was the name of your primary school?"),
+    ("friend", "What is the name of your best childhood friend?"),
+    ("food", "What is your favourite food?"),
+    ("teacher", "What was the name of your favourite teacher?"),
+]
+
+
+class Profile(models.Model):
+    """Extra details for a site member: avatar and the security question used to reset a forgotten password."""
+    user = models.OneToOneField("auth.User", on_delete=models.CASCADE, related_name="profile")
+    avatar = models.CharField(max_length=40, blank=True)
+    question = models.CharField("Security question", max_length=20, choices=SECURITY_QUESTIONS)
+    answer_hash = models.CharField(max_length=200, editable=False)
+    failed = models.PositiveSmallIntegerField(default=0, editable=False)
+    locked_until = models.DateTimeField(null=True, blank=True, editable=False)
+    data = models.JSONField(default=dict, blank=True, help_text="My list and listening progress, saved from the site.")
+
+    def __str__(self):
+        return self.user.username
+
+
+class Visit(models.Model):
+    """One page view or one opened item. Visitors are counted by a random id in a cookie, not by name."""
+    when = models.DateTimeField(auto_now_add=True, db_index=True)
+    day = models.DateField(db_index=True)
+    visitor = models.CharField(max_length=32, db_index=True)
+    user = models.ForeignKey("auth.User", null=True, blank=True, on_delete=models.SET_NULL, related_name="visits")
+    path = models.CharField(max_length=200)
+    item = models.CharField("Opened", max_length=200, blank=True)
+    device = models.CharField(max_length=20, blank=True)
+    referrer = models.CharField(max_length=200, blank=True)
+
+    class Meta:
+        ordering = ["-when"]
+
+    def __str__(self):
+        return f"{self.when:%Y-%m-%d %H:%M} {self.item or self.path}"

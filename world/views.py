@@ -8,7 +8,9 @@ from django.views.decorators.cache import cache_control
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_POST
 
-from .models import (LANGUAGES, REGIONS, TOPICS, Artwork, Audiobook, Comic, Ebook, HistoryEntry, MusicTrack, PushSubscription,
+from .accounts import me_dict
+from .avatars import AVATARS
+from .models import (SECURITY_QUESTIONS, LANGUAGES, REGIONS, TOPICS, Artwork, Audiobook, Comic, Ebook, HistoryEntry, MusicTrack, PushSubscription,
                      Status, Video)
 
 PUB = Status.PUBLISHED
@@ -27,12 +29,15 @@ def app_data():
         "art": [a.as_dict() for a in Artwork.objects.filter(status=PUB)],
         "music": [m.as_dict() for m in MusicTrack.objects.filter(status=PUB)],
         "channel": settings.YOUTUBE_CHANNEL, "channel_id": settings.YOUTUBE_CHANNEL_ID,
+        "avatars": [{"id": i, "group": g, "name": n, "src": static(f"world/avatars/{i}.webp")} for i, g, n in AVATARS],
+        "questions": SECURITY_QUESTIONS,
     }
 
 
 @ensure_csrf_cookie
 def home(request):
-    return render(request, "world/index.html", {"data": app_data(), "vapid_public_key": settings.VAPID_PUBLIC_KEY})
+    return render(request, "world/index.html", {"data": {**app_data(), "me": me_dict(request.user)},
+                                                "vapid_public_key": settings.VAPID_PUBLIC_KEY})
 
 
 def share_history(request, slug):
@@ -88,7 +93,10 @@ def ads_txt(request):
 PRIVACY = """Radi's World (radisworld.pythonanywhere.com) shares stories, history, books, comics and art by Radi the Storyteller.
 
 What we collect
-We do not ask you to create an account. If you choose to subscribe to updates, we keep the details you give us only to send those updates, and you can unsubscribe at any time. Your reading progress and settings are saved in your own browser.
+You can use the site without an account. If you create one, we keep your chosen name, your password and the answer to your security question (both stored scrambled, so no one can read them), your profile picture, your list and your listening progress. If you choose to subscribe to updates, we keep the details you give us only to send those updates, and you can unsubscribe at any time.
+
+Visit counts
+To know how many people visit and what they open, we count page views. Each browser gets a random number in a cookie; we do not keep your IP address. Audiobooks you save for offline listening stay on your own device.
 
 Advertising and cookies
 This site uses Google AdSense to show ads. Google and its partners use cookies to show ads based on your visits to this site and other sites on the internet. You can turn off personalised ads at https://adssettings.google.com, and learn how Google uses this data at https://policies.google.com/technologies/partner-sites.

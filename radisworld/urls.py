@@ -3,7 +3,7 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import path
 
-from world import views
+from world import accounts, views
 
 urlpatterns = [
     path("", views.home, name="home"),
@@ -20,6 +20,14 @@ urlpatterns = [
     path("api/unsubscribe/", views.api_unsubscribe, name="api_unsubscribe"),
     path("manifest.webmanifest", views.manifest, name="manifest"),
     path("sw.js", views.service_worker, name="sw"),
+    path("api/account/signup/", accounts.signup),
+    path("api/account/login/", accounts.signin),
+    path("api/account/logout/", accounts.signout),
+    path("api/account/me/", accounts.me),
+    path("api/account/forgot/", accounts.forgot_question),
+    path("api/account/reset/", accounts.forgot_reset),
+    path("api/account/profile/", accounts.update_profile),
+    path("api/hit/", accounts.hit),
     path("admin/", admin.site.urls),
 ]
 
