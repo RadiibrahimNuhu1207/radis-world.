@@ -68,13 +68,15 @@ def thumb(f, w=480):
         from PIL import Image, ImageOps
         name = f"thumbs/{w}/{f.name.rsplit('.', 1)[0]}.jpg"
         path = os.path.join(settings.MEDIA_ROOT, name)
-        if not os.path.exists(path):
+        if not os.path.exists(path) or os.path.getsize(path) == 0:   # an empty file means an earlier try failed
             os.makedirs(os.path.dirname(path), exist_ok=True)
             with Image.open(f.path) as im:
                 im = ImageOps.exif_transpose(im).convert("RGB")
                 if im.width > w:
                     im.thumbnail((w, w * 10), Image.LANCZOS)
-                im.save(path, "JPEG", quality=82, optimize=True, progressive=True)
+                tmp = path + ".part"
+                im.save(tmp, "JPEG", quality=82, optimize=True, progressive=True)
+                os.replace(tmp, path)                                  # never leave a half-written picture
         return settings.MEDIA_URL + name
     except Exception:
         return f.url
