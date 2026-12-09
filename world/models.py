@@ -249,7 +249,7 @@ class Audiobook(models.Model):
         return {
             "id": self.slug, "title": self.title, "author": self.author, "narrator": self.narrator,
             "desc": self.description, "cover": url(self.cover), "thumb": thumb(self.cover), "lang": self.language, "featured": self.featured,
-            "chapters": [{"title": c.title, "url": c.audio.url, "min": c.minutes} for c in self.chapters.all() if c.audio],
+            "chapters": [{"title": c.title, "url": c.audio.url, "min": c.minutes, "text": c.lyrics} for c in self.chapters.all() if c.audio],
         }
 
 
@@ -259,6 +259,10 @@ class Chapter(models.Model):
     title = models.CharField(max_length=200)
     audio = models.FileField(upload_to="audiobooks/audio/")
     minutes = models.PositiveSmallIntegerField(default=0, help_text="Length in minutes (optional)")
+    lyrics = models.TextField(
+        "Read-along text", blank=True,
+        help_text="Optional. The words of this chapter for the 'Listen & read' mode. One sentence per line. "
+                  "Add times like [01:23] at the start of a line for exact timing; without times the words follow the audio evenly.")
 
     class Meta:
         ordering = ["order"]
