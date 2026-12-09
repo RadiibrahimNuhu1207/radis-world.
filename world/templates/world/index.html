@@ -399,6 +399,21 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stro
 .ch.on{color:var(--blue-hi);font-weight:700}
 .ch small{color:var(--mist)}
 @media (max-width:760px){ .ab{grid-template-columns:1fr} .ab .cover{max-width:220px} }
+/* audiobook: listen / listen & read */
+.ab-mode{display:inline-flex;gap:4px;margin-top:16px;padding:4px;border-radius:999px;background:var(--s2);box-shadow:0 0 0 1px var(--line)}
+.ab-mode button{border:0;background:none;color:var(--mist);font:inherit;font-size:14px;font-weight:700;padding:8px 16px;border-radius:999px;cursor:pointer}
+.ab-mode button.on{background:var(--gold);color:#1A1206}
+.lyr{position:relative;height:min(46vh,420px);overflow-y:auto;scrollbar-width:none;margin-top:16px;padding:40% 4px;border-radius:16px;
+  background:radial-gradient(120% 90% at 50% 50%,rgba(77,163,255,.08),transparent 70%);
+  -webkit-mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent)}
+.lyr::-webkit-scrollbar{display:none}
+.lyr[hidden]{display:none}
+.lyr p{font-family:var(--display);font-size:clamp(19px,2.2vw,25px);line-height:1.45;margin:0 0 18px;color:rgba(244,248,255,.34);text-align:center;cursor:pointer;
+  transition:color .5s ease,transform .5s ease,opacity .5s ease;transform:scale(.96);opacity:.7}
+.lyr p.past{color:rgba(244,248,255,.5)}
+.lyr p.on{color:var(--gold);transform:scale(1.04);opacity:1;text-shadow:0 0 22px rgba(242,184,75,.25)}
+.lyr .none{font-family:var(--sans);font-size:15px;color:var(--mist);text-align:center;padding:30px 10px}
+@media (prefers-reduced-motion:reduce){ .lyr p{transition:none} }
 .art-full{display:flex;justify-content:center;background:#E9E4DA;padding:clamp(16px,3vw,34px)}
 .art-full img{max-height:76vh;width:auto;max-width:100%;object-fit:contain;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 
@@ -1117,6 +1132,8 @@ function openAudio(a){
     <div class="ab"><div class="cover" style="position:relative">${a.cover ? `<img src="${a.cover}" alt="">` : genCover(a, t("tag_audio"))}</div>
     <div><h2>${esc(a.title)}</h2><div class="meta" style="color:var(--mist)">${esc(t("by", { a: a.author }))}${a.narrator ? " · " + esc(t("narrated_by", { n: a.narrator })) : ""} · ${esc(LANG_NAMES[a.lang] || "")}</div>
       ${a.desc ? `<p style="margin-top:12px;color:#D5DDEB">${esc(a.desc)}</p>` : ""}
+      <div class="ab-mode" role="group"><button data-m="listen">${t("listen_only")}</button><button data-m="read">${t("read_along")}</button></div>
+      <div class="lyr" id="ab-lyr" hidden></div>
       <audio id="ab-audio" controls preload="metadata"></audio>
       <div class="btns" style="margin-top:10px;align-items:center">${listBtn(a.key)}
         <label style="color:var(--mist);font-size:14px">${t("speed")} <select class="sel" id="ab-speed">${[0.75, 1, 1.25, 1.5, 2].map(s => `<option ${s === store.get("abSpeed", 1) ? "selected" : ""}>${s}</option>`).join("")}</select></label>
@@ -1124,15 +1141,39 @@ function openAudio(a){
       <h3 style="margin:20px 0 4px;font-size:16px;color:var(--mist)">${t("chapters")}</h3>
       ${a.chapters.map((c, i) => `<button class="ch" data-ch="${i}"><span>${i + 1}. ${esc(c.title)}</span><small>${c.min ? t("minutes", { n: c.min }) : ""}</small></button>`).join("") || `<div class="empty">${t("empty_audio")}</div>`}
     </div></div>`);
-  const au = $("#ab-audio"); let ch = saved ? saved.ch : 0, lastSave = 0;
-  const load = (i, at, go) => { const c = a.chapters[i]; if(!c) return; ch = i; au.src = c.url; au.playbackRate = +$("#ab-speed").value;
+  const au = $("#ab-audio"), ly = $("#ab-lyr"); let ch = saved ? saved.ch : 0, lastSave = 0, mode = store.get("abMode", "listen"), lines = [], cur = -1;
+  // read-along: [mm:ss] times when given, otherwise spread evenly over the chapter by length
+  const buildLyr = () => { const c = a.chapters[ch] || {}; const raw = (c.text || "").trim(); cur = -1;
+    if(!raw){ lines = []; ly.innerHTML = `<div class="none">${t("no_text")}</div>`; return; }
+    let rows = raw.split(/\n+/).map(x => x.trim()).filter(Boolean);
+    const tm = /^\[(\d+):(\d+(?:\.\d+)?)\]\s*/;
+    if(rows.filter(r => tm.test(r)).length >= rows.length / 2){
+      lines = rows.map(r => { const m = r.match(tm); return { t: m ? +m[1] * 60 + +m[2] : null, s: r.replace(tm, "") }; }).filter(l => l.s);
+      lines.forEach((l, i) => { if(l.t == null) l.t = i ? lines[i - 1].t + 2 : 0; });
+    } else {
+      rows = rows.flatMap(r => r.split(/(?<=[.!?…])\s+(?=\S)/).reduce((o, x) => { if(o.length && /\b(Prof|Dr|Mr|Mrs|Ms|St|Mt|Bw|Bi|Mh)\.$/.test(o[o.length - 1])) o[o.length - 1] += " " + x; else o.push(x); return o; }, [])).filter(Boolean);
+      const total = rows.reduce((n, r) => n + r.length + 12, 0), d = isFinite(au.duration) && au.duration > 0 ? au.duration : 0; let acc = 0;
+      lines = rows.map(r => { const l = { t: d ? acc / total * d : null, s: r }; acc += r.length + 12; return l; });
+    }
+    ly.innerHTML = lines.map((l, i) => `<p data-i="${i}">${esc(l.s)}</p>`).join("");
+    [...ly.querySelectorAll("p")].forEach(p => p.onclick = () => { const l = lines[+p.dataset.i]; if(l.t != null){ au.currentTime = l.t; au.play().catch(() => {}); } }); };
+  const follow = () => { if(mode !== "read" || !lines.length || lines[0].t == null) return; const now = au.currentTime;
+    let i = 0; while(i + 1 < lines.length && lines[i + 1].t <= now) i++; if(i === cur) return; cur = i;
+    [...ly.querySelectorAll("p")].forEach((p, k) => { p.classList.toggle("on", k === i); p.classList.toggle("past", k < i); });
+    const p = ly.children[i]; if(p) ly.scrollTo({ top: p.offsetTop - ly.clientHeight / 2 + p.offsetHeight / 2, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); };
+  const setMode = m => { mode = m; store.set("abMode", m); $$(".ab-mode button").forEach(b => b.classList.toggle("on", b.dataset.m === m)); ly.hidden = m !== "read"; if(m === "read"){ cur = -1; follow(); } };
+  $$(".ab-mode button").forEach(b => b.onclick = () => setMode(b.dataset.m));
+  au.addEventListener("loadedmetadata", () => { buildLyr(); follow(); });
+  au.addEventListener("seeked", () => { cur = -1; follow(); });
+  const load = (i, at, go) => { const c = a.chapters[i]; if(!c) return; ch = i; au.src = c.url; au.playbackRate = +$("#ab-speed").value; buildLyr();
     $$(".ch").forEach(b => b.classList.toggle("on", +b.dataset.ch === i));
     if(at) au.addEventListener("loadedmetadata", () => { au.currentTime = at; }, { once: true }); if(go) au.play().catch(() => {}); };
   load(ch, 0, false);
   $$(".ch").forEach(b => b.onclick = () => load(+b.dataset.ch, 0, true));
   $("#ab-speed").onchange = ev => { au.playbackRate = +ev.target.value; store.set("abSpeed", +ev.target.value); };
   au.onratechange = () => {}; au.onplay = () => { au.playbackRate = +$("#ab-speed").value; };
-  au.ontimeupdate = () => { if(Date.now() - lastSave > 4000){ lastSave = Date.now(); store.set("ab:" + a.id, { ch, t: au.currentTime }); } };
+  setMode(mode);
+  au.ontimeupdate = () => { follow(); if(Date.now() - lastSave > 4000){ lastSave = Date.now(); store.set("ab:" + a.id, { ch, t: au.currentTime }); } };
   au.onended = () => { if(ch + 1 < a.chapters.length) load(ch + 1, 0, true); else store.set("ab:" + a.id, null); };
   const r = $("#ab-resume"); if(r) r.onclick = () => load(saved.ch, saved.t, true);
 }

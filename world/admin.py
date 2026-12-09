@@ -142,9 +142,10 @@ class VideoAdmin(admin.ModelAdmin):
 
 
 # ---------------------------------------------------------------- audiobooks & comics
-class ChapterInline(admin.TabularInline):
+class ChapterInline(admin.StackedInline):
     model = Chapter
     extra = 1
+    fields = (("order", "title", "minutes"), "audio", "lyrics")
 
 
 @admin.register(Audiobook)
