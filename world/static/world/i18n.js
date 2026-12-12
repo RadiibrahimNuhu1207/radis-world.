@@ -177,7 +177,7 @@ const I18N_ROWS = {
   tag_audio:    ["Audiobook", "Kitabu cha sauti", "Livre audio", "كتاب صوتي", "오디오북", "オーディオブック", "有声书", "Audiolibro"],
   tag_comic:    ["Comic", "Kitabu cha picha", "BD", "قصة مصورة", "만화", "コミック", "漫画", "Cómic"],
   tag_history:  ["History", "Historia", "Histoire", "تاريخ", "역사", "歴史", "历史", "Historia"],
-  book_close:   ["✕ Close", "✕ Funga", "✕ Fermer", "✕ إغلاق", "✕ 닫기", "✕ 閉じる", "✕ 关闭", "✕ Cerrar"],
+  book_close:   ["‹ Back", "‹ Rudi", "‹ Retour", "‹ رجوع", "‹ 뒤로", "‹ 戻る", "‹ 返回", "‹ Volver"],
   sound_on:     ["🔊 Sound", "🔊 Sauti", "🔊 Son", "🔊 الصوت", "🔊 소리", "🔊 サウンド", "🔊 声音", "🔊 Sonido"],
   sound_off:    ["🔇 Muted", "🔇 Kimya", "🔇 Muet", "🔇 صامت", "🔇 음소거", "🔇 ミュート", "🔇 静音", "🔇 Silencio"],
   prev:         ["‹ Back", "‹ Nyuma", "‹ Précédent", "‹ السابق", "‹ 이전", "‹ 前へ", "‹ 上一页", "‹ Anterior"],
