@@ -1,5 +1,6 @@
 {% load static %}/* Radi's World service worker: offline app shell + daily push notifications. */
-const CACHE = "radi-v9";
+const CACHE = "radi-v10";
+const PAGES = "radi-pages";          // comic pages and pictures seen once open instantly next time (kept across updates)
 const AUDIO = "radi-audio";            // audiobooks saved for offline listening (kept across updates)
 const SHELL = ["/", {% for s in shell %}"{{ s }}", {% endfor %}];
 
@@ -10,7 +11,7 @@ self.addEventListener("install", event => {
 self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== AUDIO).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== AUDIO && k !== PAGES).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -19,6 +20,15 @@ self.addEventListener("fetch", event => {
   const req = event.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
+  const pic = /\.(jpe?g|png|webp)$/i.test(url.pathname);
+  if (pic && (url.hostname.endsWith("github.io") || url.hostname === "cdn.jsdelivr.net" || url.pathname.startsWith("/media/comics/") || url.pathname.startsWith("/media/thumbs/"))) {
+    const far = url.origin !== location.origin;      // GitHub Pages and jsDelivr allow CORS, so the copy is a real (not opaque) one
+    event.respondWith(caches.open(PAGES).then(c => c.match(req.url).then(hit => hit || fetch(far ? new Request(req.url, { mode: "cors", credentials: "omit" }) : req).then(res => {
+      if (res.ok) { c.put(req.url, res.clone()); trim(c); }
+      return res;
+    }).catch(() => fetch(req)))));
+    return;
+  }
   if (url.origin !== location.origin) return;
   if (url.pathname.startsWith("/admin") || url.pathname.startsWith("/api/")) return;
   if (url.pathname.startsWith("/media/")) return;          // videos stream from the network
@@ -43,6 +53,13 @@ self.addEventListener("fetch", event => {
     }))
   );
 });
+
+let trimming = false;
+async function trim(c){                    // keep the picture cache to about 400 pictures
+  if(trimming) return; trimming = true;
+  try{ const keys = await c.keys(); for(const k of keys.slice(0, Math.max(0, keys.length - 400))) await c.delete(k); }
+  finally{ trimming = false; }
+}
 
 async function fromSaved(req){
   const cache = await caches.open(AUDIO);

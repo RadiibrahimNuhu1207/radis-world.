@@ -542,6 +542,29 @@ body.lyr-open{overflow:hidden}
 .prof-top{display:flex;align-items:center;gap:20px;margin-bottom:20px}
 .prof-pic{width:96px;height:96px;border-radius:10px;object-fit:cover;font-size:40px;display:grid;place-items:center;flex:none}
 .prof-top h2{font-family:var(--display);font-size:32px;font-weight:600}
+.k-s .eps{position:absolute;left:8px;bottom:8px;z-index:2;font-size:11.5px;font-weight:800;color:#1A1206;background:var(--gold);border-radius:6px;padding:4px 7px;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.ser{background:var(--deep)}
+.ser-hero{position:relative;min-height:min(62vh,520px);display:flex;align-items:flex-end;background:linear-gradient(90deg,rgba(11,15,26,.96) 0,rgba(11,15,26,.75) 45%,rgba(11,15,26,.15) 100%),var(--bg) center 20%/cover no-repeat}
+.ser-hero::after{content:"";position:absolute;inset:auto 0 0 0;height:120px;background:linear-gradient(0deg,var(--deep),transparent)}
+@media (max-width:640px){.ser-hero{background:linear-gradient(0deg,rgba(11,15,26,1) 0,rgba(11,15,26,.85) 50%,rgba(11,15,26,.2) 100%),var(--bg) center top/cover no-repeat}}
+.ser-hero .close{position:absolute;top:14px;right:14px;z-index:3}
+.ser-hero-in{position:relative;z-index:2;padding:clamp(20px,4vw,44px);max-width:620px}
+.ser-hero-in h2{font-family:var(--display);font-weight:600;font-size:clamp(34px,5vw,58px);line-height:1.02;margin:8px 0 0}
+.ser-hero-in p{color:#D5DDEB;margin:14px 0 0;line-height:1.5;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.ser-also{display:flex;gap:10px;padding:0 clamp(20px,4vw,44px)}
+.ser-pill{border:0;border-radius:999px;padding:10px 16px;font:inherit;font-weight:700;color:var(--ink);background:var(--s2);box-shadow:0 0 0 1px var(--line);cursor:pointer}
+.ser-h{font-size:20px;font-weight:800;margin:24px clamp(20px,4vw,44px) 8px}
+.ser-list{display:flex;flex-direction:column;padding:0 clamp(12px,3vw,32px) 30px}
+.ep{display:grid;grid-template-columns:clamp(84px,14vw,130px) 1fr;gap:16px;align-items:center;border:0;background:none;color:var(--ink);text-align:start;padding:12px;border-radius:10px;cursor:pointer;font:inherit}
+.ep:hover,.ep:focus-visible{background:rgba(244,248,255,.06)}
+.ep-cv{position:relative;aspect-ratio:2/3;border-radius:6px;overflow:hidden;background:var(--s2)}
+.ep-cv img{width:100%;height:100%;object-fit:cover}
+.ep-cv i{position:absolute;left:0;bottom:0;height:4px;background:#E50914}
+.ep-tx{display:flex;flex-direction:column;gap:4px;min-width:0}
+.ep-tx small{color:var(--gold);font-weight:700;font-size:12.5px}
+.ep-tx b{font-size:16px;line-height:1.25}
+.ep-tx span{color:var(--mist);font-size:13.5px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pdf-wait{position:absolute;inset:0;display:grid;place-items:center}.pdf-wait .spin{width:30px;height:30px;border-radius:50%;border:3px solid rgba(0,0,0,.15);border-top-color:var(--gold);animation:rot .8s linear infinite}@keyframes rot{to{transform:rotate(1turn)}}
 .art-full{display:flex;justify-content:center;background:#E9E4DA;padding:clamp(16px,3vw,34px)}
 .art-full img{max-height:76vh;width:auto;max-width:100%;object-fit:contain;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 
@@ -841,7 +864,7 @@ try{document.fonts.load('1em "Bebas Neue"').then(go,go)}catch(e){go()}setTimeout
 <div class="amb-mini" id="amb-mini" hidden><i></i><span></span><button data-amb-stop aria-label="Stop">✕</button></div>
 
 {{ data|json_script:"app-data" }}
-<script src="{% static 'world/i18n.js' %}?v=11"></script>
+<script src="{% static 'world/i18n.js' %}?v=12"></script>
 <script>
 "use strict";
 const DATA = JSON.parse(document.getElementById("app-data").textContent);
@@ -879,7 +902,8 @@ const ERAS = [["ancient",-1e6,500,"🏺","linear-gradient(140deg,#5A3A15,#0B0F1A
   ["early",1500,1800,"⚓","linear-gradient(140deg,#123A4A,#0B0F1A)"],["c19",1800,1900,"🚂","linear-gradient(140deg,#4A2414,#0B0F1A)"],
   ["c20",1900,2000,"✈","linear-gradient(140deg,#14324A,#0B0F1A)"],["c21",2000,1e6,"🛰","linear-gradient(140deg,#24154A,#0B0F1A)"]];
 const eraOf = y => ERAS.find(e => y >= e[1] && y < e[2])[0];
-let H = [], V = [], A = [], C = [], B = [], R = [], byKey = {};
+let H = [], V = [], A = [], C = [], B = [], R = [], S = [], CS = [], byKey = {};
+const slugify = x => String(x).toLowerCase().normalize("NFKD").replace(/[^\w\s-]/g, "").trim().replace(/[\s_]+/g, "-");
 const fmt = (o, d) => new Intl.DateTimeFormat(LANG_LOCALE[LANG], Object.assign({ timeZone: "UTC" }, o)).format(d);
 const dayLabel = (day, m) => fmt({ day: "numeric", month: "long" }, new Date(Date.UTC(2000, m - 1, day)));
 const monthName = m => fmt({ month: "long" }, new Date(Date.UTC(2000, m - 1, 1)));
@@ -922,7 +946,20 @@ function build(){
   C = DATA.comics.map(c => Object.assign({}, c, { key: "c:" + c.id, type: "c" }));
   B = (DATA.books || []).map(b => Object.assign({}, b, { key: "b:" + b.id, type: "b" }));
   R = (DATA.art || []).map(r => Object.assign({}, r, { key: "r:" + r.id, type: "r" }));
-  byKey = {}; [...H, ...V, ...A, ...C, ...B, ...R].forEach(x => byKey[x.key] = x);
+  /* episodes of one story become one series, like a show on Netflix */
+  const EP = /^(.*?)\s*[—–:-]+\s*(?:episode|ep\.?|sehemu|kipindi)\s*(\d+)\s*[:.—–-]*\s*(.*)$/i, groups = {};
+  C.forEach(c => { const m = c.title.match(EP); if(!m) return; c.epN = +m[2]; c.epTitle = m[3] || ""; c.series = m[1].trim();
+    (groups[c.series] = groups[c.series] || []).push(c); });
+  const norm = x => x.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  S = Object.entries(groups).filter(([, eps]) => eps.length > 1).map(([name, eps]) => {
+    eps.sort((a, b) => a.epN - b.epN);
+    const book = B.find(b => norm(b.title) === norm(name)), audio = A.find(a => norm(a.title) === norm(name));
+    const ser = { key: "s:" + slugify(name), id: slugify(name), type: "s", title: name, eps, book, audio,
+      cover: (book && book.cover) || eps[0].cover, thumb: (book && book.thumb) || eps[0].thumb,
+      desc: (book && book.desc) || eps[0].desc, lang: eps[0].lang, featured: eps.some(e => e.featured) };
+    eps.forEach(e => e.ser = ser); return ser; });
+  CS = [...S, ...C.filter(c => !c.ser)];
+  byKey = {}; [...H, ...V, ...A, ...C, ...B, ...R, ...S].forEach(x => byKey[x.key] = x);
 }
 const regName = r => t("reg_" + r), catName = c => t("cat_" + c);
 const ytChannel = () => { const c = (DATA.channel || "").trim(); if(!c) return "";
@@ -961,6 +998,8 @@ function card(x){
   if(x.type === "a"){ const s = store.get("ab:" + x.id, null);
     return open((x.cover ? `<img loading="lazy" src="${x.thumb || x.cover}" alt="">` : genCover(x)) + wave(x.id), cap(x.title, s ? t("resume_at", { t: mmss(s.t) }) : x.author)); }
   if(x.type === "c") return open(x.cover ? `<img loading="lazy" src="${x.thumb || x.cover}" alt="">` : genCover(x), cap(x.title, t("pages", { n: x.pages.length })));
+  if(x.type === "s"){ const nx = nextEp(x);
+    return `<button class="card k-c k-s" data-open="${x.key}"><div class="art">${x.cover ? `<img loading="lazy" src="${x.thumb || x.cover}" alt="">` : genCover(x)}<span class="eps">${t("episodes_n", { n: x.eps.length })}</span></div>${cap(x.title, nx.started ? t("continue_ep", { n: nx.ep.epN }) : t("series_types"))}</button>`; }
   if(x.type === "b"){ const p = store.get("bk:" + x.key, 0);
     return open((x.cover ? `<img loading="lazy" src="${x.thumb || x.cover}" alt="">` : genCover(x)) + (p > 0 && p < 1 ? `<span class="prog"><i style="width:${Math.round(p * 100)}%"></i></span>` : ""), cap(x.title, x.author)); }
   if(x.type === "r") return open(x.image ? `<img loading="lazy" src="${x.thumb || x.image}" alt="">` : `<div class="poem">${esc(x.text)}</div>`, cap(x.title, t("art_" + x.kind)));
@@ -982,11 +1021,11 @@ const LISTS = {
   today: () => onThisDay(TODAY.d, TODAY.m),
   stories: () => ({ title: t("latest_stories"), items: V, empty: t("empty_stories") }),
   audiobooks: () => ({ title: t("audiobooks"), items: A, empty: t("empty_audio") }),
-  comics: () => ({ title: t("comics"), items: C, empty: t("empty_comics") }),
+  comics: () => ({ title: t("comics"), items: CS, empty: t("empty_comics") }),
   books: () => ({ title: t("books"), items: B, empty: t("empty_books") }),
   art: () => ({ title: t("art"), items: R, empty: t("empty_art") }),
   foryou: () => ({ title: t("for_you"), items: H.filter(e => state.topics.includes(e.cat)).slice().reverse() }),
-  featured: () => ({ title: t("featured"), items: [...V, ...H, ...B, ...A, ...C, ...R].filter(x => x.featured) }),
+  featured: () => ({ title: t("featured"), items: [...V, ...H, ...B, ...A, ...CS, ...R].filter(x => x.featured) }),
   continue: () => ({ title: t("acc_continue"), items: [...A.filter(a => store.get("ab:" + a.id, null)), ...B.filter(midway), ...C.filter(midway)] }),
   history: () => ({ title: t("history"), items: H }),
   myths: () => ({ title: t("cat_Hadithi"), items: H.filter(e => e.cat === "Hadithi") })
@@ -1205,11 +1244,33 @@ function showSheet(html){ $("#sheet-in").innerHTML = html; $("#sheet").classList
   const c = $("#sheet .close"); c && c.focus({ preventScroll: true }); }
 function closeSheet(){ $$("#sheet video, #sheet audio").forEach(m => m.pause()); stopNarration(); $("#sheet").classList.remove("on");
   $("#sheet-in").innerHTML = ""; document.body.style.overflow = ""; state.current = null;
-  if(/^#[hvacbr]-/.test(location.hash)) history.replaceState(null, "", "#" + (current || "home")); }
+  if(/^#[hvacbrs]-/.test(location.hash)) history.replaceState(null, "", "#" + (current || "home")); }
 const listBtn = k => `<button class="btn ghost" data-toggle="${k}">${inList(k) ? t("in_list") : t("add_list")}</button>`;
 function openItem(k, play){
   const x = byKey[k]; if(!x) return; state.current = k; hit(k);
-  if(x.type === "h") openHistory(x, play); else if(x.type === "v") openVideo(x); else if(x.type === "a") openAudio(x); else if(x.type === "c") openBook(k); else if(x.type === "b") openEbook(x); else if(x.type === "r") openArt(x);
+  if(x.type === "h") openHistory(x, play); else if(x.type === "v") openVideo(x); else if(x.type === "a") openAudio(x); else if(x.type === "c") openBook(k); else if(x.type === "b") openEbook(x); else if(x.type === "r") openArt(x); else if(x.type === "s") openSeries(x);
+}
+/* ---------- a series: all episodes of one story in one place ---------- */
+function nextEp(ser){ let last = null;
+  for(const e of ser.eps){ const p = store.get("bk:" + e.key, 0); if(p > 0.02) last = { e, p }; }
+  if(!last) return { ep: ser.eps[0], started: false };
+  if(last.p < 0.98) return { ep: last.e, started: true, part: last.p };
+  const i = ser.eps.indexOf(last.e); return { ep: ser.eps[Math.min(i + 1, ser.eps.length - 1)], started: true };
+}
+function openSeries(ser){
+  const nx = nextEp(ser);
+  showSheet(`<div class="ser" style="--bg:url('${ser.cover || ""}')">
+    <div class="ser-hero"><button class="close" data-close aria-label="${t("close")}">✕</button>
+      <div class="ser-hero-in"><div class="eyebrow">${t("series")} · ${t("episodes_n", { n: ser.eps.length })}</div><h2>${esc(ser.title)}</h2>
+        ${ser.desc ? `<p>${esc(ser.desc)}</p>` : ""}
+        <div class="btns"><button class="btn gold" data-ep="${nx.ep.key}">${nx.started ? t("continue_ep", { n: nx.ep.epN }) : t("start_ep1")}</button>${listBtn(ser.key)}</div></div></div>
+    ${ser.book || ser.audio ? `<div class="ser-also">${ser.book ? `<button class="ser-pill" data-open="${ser.book.key}">📖 ${t("tag_book")}</button>` : ""}${ser.audio ? `<button class="ser-pill" data-open="${ser.audio.key}">🎧 ${t("tag_audio")}</button>` : ""}</div>` : ""}
+    <h3 class="ser-h">${t("episodes")}</h3>
+    <div class="ser-list">${ser.eps.map(e => { const p = store.get("bk:" + e.key, 0);
+      return `<button class="ep" data-ep="${e.key}"><span class="ep-cv"><img loading="lazy" src="${e.thumb || e.cover || e.pages[0]}" alt="">${p > 0.02 ? `<i style="width:${Math.round(Math.min(1, p) * 100)}%"></i>` : ""}</span>
+        <span class="ep-tx"><small>${t("episode_n", { n: e.epN })} · ${t("pages", { n: e.pages.length })}</small><b>${esc(e.epTitle || e.title)}</b>${e.desc ? `<span>${esc(e.desc)}</span>` : ""}</span></button>`; }).join("")}</div>
+  </div>`);
+  ser.eps.slice(0, 3).forEach(e => warmComic(e));
 }
 function related(x){
   const same = H.filter(e => e.d && e.d === x.d && e.id !== x.id);
@@ -1713,6 +1774,7 @@ function buildPages(x, single){
   if(x.type === "b"){
     P.push(x.cover ? { cls: "img", html: `<img src="${x.cover}" alt="">` } : { cls: "cover", html: `${LOGO}<div class="c-eb">${t("tag_book")}</div><h2 style="margin-top:14px">${esc(x.title)}</h2><div class="c-by">${esc(x.author)}</div>` });
     if(x.pdf && bk.pdfN){ for(let i = 1; i <= bk.pdfN; i++) P.push({ cls: "pdf", pdf: i, html: "" }); }
+    else if(x.pdf) P.push({ cls: "pdf", html: `<div class="pdf-wait"><span class="spin"></span></div>` });   // first pages arrive in a moment
     else {
       const wide = ["ja", "zh", "ko"].includes(x.lang);
       x.chapters.forEach(ch => chunkText(ch.text.replace(/\s*\n+\s*/g, " "), (single ? 300 : 380) / (wide ? 2.2 : 1)).forEach((c, k) =>
@@ -1753,6 +1815,9 @@ function buildPages(x, single){
   if(!single){ P.unshift(null); if(P.length % 2) P.push({ cls: "blank", html: "" }); }
   return P;
 }
+const warmed = new Set();
+function warm(src){ if(!src || warmed.has(src)) return; warmed.add(src); const im = new Image(); im.decoding = "async"; im.src = src; }
+function warmComic(c, n = 3){ (c.pages || []).slice(0, n).forEach(warm); if(c.cover) warm(c.cover); }
 const pdfImg = {};
 const pageHTML = p => { if(!p) return ""; const lg = p.lang || LANG;
   const body = p.pdf ? (pdfImg[p.pdf] ? `<img src="${pdfImg[p.pdf]}" alt="">` : `<div class="pdf-wait" data-pdfp="${p.pdf}">${t("loading")}</div>`) : p.html;
@@ -1761,7 +1826,7 @@ let pdfLib = null;
 async function loadPdf(url){
   if(!pdfLib){ pdfLib = await import("{% static 'world/pdfjs/pdf.min.js' %}");
     pdfLib.GlobalWorkerOptions.workerSrc = "{% static 'world/pdfjs/pdf.worker.min.js' %}"; }
-  return pdfLib.getDocument(url).promise;
+  return pdfLib.getDocument({ url, disableAutoFetch: true, disableStream: false, rangeChunkSize: 262144 }).promise;
 }
 const pdfBusy = {};
 async function renderPdfPage(n){
@@ -1782,9 +1847,11 @@ const bookSteps = () => bk.single ? bk.pages.length : bk.pages.length / 2;
 function renderBook(){
   if(bk.single){ setHalf("left", null); setHalf("right", bk.pages[bk.i]); } else { setHalf("left", bk.pages[2 * bk.i]); setHalf("right", bk.pages[2 * bk.i + 1]); }
   const s = bookSteps(); $("#bk-prev").disabled = bk.i === 0; $("#bk-next").disabled = bk.i >= s - 1;
-  if(bk.x && (bk.x.type === "b" || bk.x.type === "c") && s > 1) store.set("bk:" + bk.x.key, bk.i / (s - 1));
+  if(bk.x && (bk.x.type === "b" || bk.x.type === "c") && s > 1 && !(bk.x.pdf && !bk.pdfN)) store.set("bk:" + bk.x.key, bk.i / (s - 1));
   $("#bk-pos").textContent = bk.i === 0 ? t("cover") : bk.i === s - 1 ? t("the_end") : t("page_of", { a: bk.i, b: s - 2 });
   fillPdf();
+  if(bk.x && bk.x.type === "c"){ const i = bk.single ? bk.i : 2 * bk.i;
+    bk.pages.slice(i, i + 8).forEach(p => { const m = p && p.html && p.html.match(/src="([^"]+)"/); if(m) warm(m[1]); }); }
 }
 function layoutBook(){
   const single = innerWidth < 760 || innerWidth / innerHeight < 1.15;
@@ -1796,14 +1863,15 @@ async function openBook(k){
   const x = byKey[k]; if(!x) return; $$("#sheet video").forEach(v => v.pause()); stopNarration();
   bk = { x, pages: [], i: 0, single: null, busy: false, pdf: null, pdfN: 0 };
   for(const key in pdfImg) delete pdfImg[key];
-  if(x.type === "b" && x.pdf){
-    toast(t("loading"));
-    try{ bk.pdf = await loadPdf(x.pdf); bk.pdfN = bk.pdf.numPages; }catch(e){ toast(t("err_generic")); return; }
-  }
-  $("#book-ov").classList.add("on"); document.body.style.overflow = "hidden"; layoutBook();
   const saved = (x.type === "b" || x.type === "c") ? store.get("bk:" + k, 0) : 0;
-  if(saved > 0 && saved < 0.98){ bk.i = Math.min(bookSteps() - 1, Math.round(saved * (bookSteps() - 1))); renderBook(); }
+  const toSaved = () => { if(saved > 0 && saved < 0.98){ bk.i = Math.min(bookSteps() - 1, Math.round(saved * (bookSteps() - 1))); renderBook(); } };
+  $("#book-ov").classList.add("on"); document.body.style.overflow = "hidden"; layoutBook(); toSaved();
   sfx(SFX.open); $("#bk-next").focus();
+  if(x.type === "b" && x.pdf){                       // the book is already open on its cover; pages arrive in the background
+    try{ const pdf = await loadPdf(x.pdf); if(bk.x !== x) return; bk.pdf = pdf; bk.pdfN = pdf.numPages;
+      bk.pages = buildPages(x, bk.single); bk.i = 0; renderBook(); toSaved(); }
+    catch(e){ if(bk.x === x) toast(t("err_generic")); }
+  }
 }
 function closeBook(){ $("#book-ov").classList.remove("on"); sfx(SFX.close); if(!$("#sheet").classList.contains("on")) document.body.style.overflow = "";
   if(/^#c-/.test(location.hash)) history.replaceState(null, "", "#" + (current || "home")); }
@@ -1850,6 +1918,7 @@ document.addEventListener("click", ev => {
   if((b = el("[data-acct]"))) return accountSheet();
   if((b = el("[data-close]"))) return closeSheet();
   if((b = el("[data-book]"))) return openBook(b.dataset.book);
+  if((b = el("[data-ep]"))){ const e = byKey[b.dataset.ep]; if(e){ hit(e.key); openBook(e.key); } return; }
   if((b = el("[data-toggle]"))) return toggleList(b.dataset.toggle);
   if((b = el("[data-open]"))) return openItem(b.dataset.open, !!b.dataset.play);
   if((b = el("[data-go]"))) { location.hash = b.dataset.go; return; }
@@ -1877,13 +1946,13 @@ let qTimer; $("#q").addEventListener("input", ev => { clearTimeout(qTimer); cons
 let current = null, rendered = {};
 const RENDER = { home: renderHome, stories: renderStories, history: renderHistory, mylist: renderMyList, settings: renderSettings,
   audiobooks: () => renderSimple("audiobooks", A, t("audiobooks"), t("audio_p"), t("empty_audio"), "sqg"),
-  comics: () => renderSimple("comics", C, t("comics"), t("comics_p"), t("empty_comics"), true),
+  comics: () => renderSimple("comics", CS, t("comics"), t("comics_p"), t("empty_comics"), true),
   books: () => renderSimple("books", B, t("books"), t("books_p"), t("empty_books"), true),
   art: () => renderSimple("art", R, t("art"), t("art_p"), t("empty_art"), "sqg"),
   library: renderLibrary };
 function route(){
   let h = decodeURIComponent((location.hash || "#home").slice(1));
-  const deep = h.match(/^([hvacbr])-(.+)$/);
+  const deep = h.match(/^([hvacbrs])-(.+)$/);
   if(deep){ if(!current){ RENDER.home(); rendered.home = 1; show("home"); } const k = deep[1] + ":" + deep[2]; if(byKey[k]) openItem(k); return; }
   if($("#sheet").classList.contains("on")) closeSheet();
   if(h.startsWith("list/")){ renderList(h.slice(5)); show("list"); return; }
@@ -1904,6 +1973,10 @@ $("#q").addEventListener("blur", () => { if(!$("#q").value) $("#top").classList.
 
 /* ---------- start ---------- */
 build(); applyStatic(); route();
+setTimeout(() => (window.requestIdleCallback || (f => f()))(() => { import("{% static 'world/pdfjs/pdf.min.js' %}").then(m => { if(!pdfLib){ pdfLib = m; pdfLib.GlobalWorkerOptions.workerSrc = "{% static 'world/pdfjs/pdf.worker.min.js' %}"; } }).catch(() => {}); }), 2500);
+const warmCard = ev => { const c = ev.target.closest && ev.target.closest("[data-open]"); if(!c) return; const x = byKey[c.dataset.open]; if(!x) return;
+  if(x.type === "c") warmComic(x); else if(x.type === "s") warmComic(nextEp(x).ep); else if(x.type === "b" && x.pdf && !warmed.has(x.pdf)){ warmed.add(x.pdf); fetch(x.pdf, { headers: { Range: "bytes=0-262143" } }).catch(() => {}); } };
+document.addEventListener("pointerover", warmCard, { passive: true }); document.addEventListener("touchstart", warmCard, { passive: true });
 if(ME) mergeData(ME.data); paintMe(); $("#acct").onclick = () => accountSheet();
 { const last = store.get("abLast", null), a = last && A.find(x => x.id === last); if(a){ const sv = store.get("ab:" + a.id, null); abLoad(a, sv ? sv.ch : 0, sv ? sv.t : 0, false); } }
 fetch("/api/account/me/", { credentials: "same-origin" }).then(r => r.json()).then(d => { if(d.ok && (d.me ? d.me.name : "") !== (ME ? ME.name : "")){ ME = d.me; if(ME) mergeData(ME.data); paintMe(); } }).catch(() => {});

@@ -68,13 +68,15 @@ def thumb(f, w=480):
         from PIL import Image, ImageOps
         name = f"thumbs/{w}/{f.name.rsplit('.', 1)[0]}.jpg"
         path = os.path.join(settings.MEDIA_ROOT, name)
-        if not os.path.exists(path):
+        if not os.path.exists(path) or os.path.getsize(path) == 0:   # an empty file means an earlier try failed
             os.makedirs(os.path.dirname(path), exist_ok=True)
             with Image.open(f.path) as im:
                 im = ImageOps.exif_transpose(im).convert("RGB")
                 if im.width > w:
                     im.thumbnail((w, w * 10), Image.LANCZOS)
-                im.save(path, "JPEG", quality=82, optimize=True, progressive=True)
+                tmp = path + ".part"
+                im.save(tmp, "JPEG", quality=82, optimize=True, progressive=True)
+                os.replace(tmp, path)                                  # never leave a half-written picture
         return settings.MEDIA_URL + name
     except Exception:
         return f.url
@@ -304,7 +306,10 @@ class ComicPage(models.Model):
 
     @property
     def src(self):
-        return self.image_url or (self.image.url if self.image else "")
+        """Page picture as a ~1100px web copy, so a comic opens at once (full-size originals are kept)."""
+        if self.image_url:
+            return re.sub(r"(radis-world-media(?:@[\w.-]+)?)/comics/", r"\1/comics-web/", self.image_url, count=1)
+        return thumb(self.image, 1100) if self.image else ""
 
 
 # ---------------------------------------------------------------- books (e-books)
