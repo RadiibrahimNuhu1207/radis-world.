@@ -864,7 +864,7 @@ try{document.fonts.load('1em "Bebas Neue"').then(go,go)}catch(e){go()}setTimeout
 <div class="amb-mini" id="amb-mini" hidden><i></i><span></span><button data-amb-stop aria-label="Stop">✕</button></div>
 
 {{ data|json_script:"app-data" }}
-<script src="{% static 'world/i18n.js' %}?v=12"></script>
+<script src="{% static 'world/i18n.js' %}?v=13"></script>
 <script>
 "use strict";
 const DATA = JSON.parse(document.getElementById("app-data").textContent);
@@ -947,17 +947,21 @@ function build(){
   B = (DATA.books || []).map(b => Object.assign({}, b, { key: "b:" + b.id, type: "b" }));
   R = (DATA.art || []).map(r => Object.assign({}, r, { key: "r:" + r.id, type: "r" }));
   /* episodes of one story become one series, like a show on Netflix */
-  const EP = /^(.*?)\s*[—–:-]+\s*(?:episode|ep\.?|sehemu|kipindi)\s*(\d+)\s*[:.—–-]*\s*(.*)$/i, groups = {};
-  C.forEach(c => { const m = c.title.match(EP); if(!m) return; c.epN = +m[2]; c.epTitle = m[3] || ""; c.series = m[1].trim();
-    (groups[c.series] = groups[c.series] || []).push(c); });
-  const norm = x => x.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-  S = Object.entries(groups).filter(([, eps]) => eps.length > 1).map(([name, eps]) => {
-    eps.sort((a, b) => a.epN - b.epN);
+  /* one story = one series: its comic episodes (or language versions) with its book and audiobook under it, like a show on Netflix */
+  const norm = x => String(x).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim(), groups = {};
+  const EPN = /^(?:episode|ep\.?|sehemu|kipindi)\s*(\d+)\s*[:.—–-]*\s*(.*)$/i;
+  C.forEach(c => { const m = c.title.match(/^(.*?)\s+[—–]\s+(.*)$/), base = (m ? m[1] : c.title).trim(), rest = m ? m[2].trim() : "";
+    const e = rest.match(EPN); c.epN = e ? +e[1] : null; c.epTitle = e ? (e[2] || "") : rest; c.series = base;
+    (groups[norm(base)] = groups[norm(base)] || { name: base, eps: [] }).eps.push(c); });
+  S = Object.values(groups).map(({ name, eps }) => {
     const book = B.find(b => norm(b.title) === norm(name)), audio = A.find(a => norm(a.title) === norm(name));
+    if(eps.length < 2 && !book && !audio && eps[0].epN == null) return null;      // a single stand-alone comic stays as it is
+    const lang0 = (book && book.lang) || LANG;
+    eps.sort((a, b) => (a.epN ?? 1e9) - (b.epN ?? 1e9) || (a.lang === lang0 ? -1 : 0) - (b.lang === lang0 ? -1 : 0));
     const ser = { key: "s:" + slugify(name), id: slugify(name), type: "s", title: name, eps, book, audio,
       cover: (book && book.cover) || eps[0].cover, thumb: (book && book.thumb) || eps[0].thumb,
-      desc: (book && book.desc) || eps[0].desc, lang: eps[0].lang, featured: eps.some(e => e.featured) };
-    eps.forEach(e => e.ser = ser); return ser; });
+      desc: (book && book.desc) || eps[0].desc, lang: eps[0].lang, featured: eps.some(e => e.featured) || !!(book && book.featured) };
+    eps.forEach(e => e.ser = ser); if(book) book.ser = ser; if(audio) audio.ser = ser; return ser; }).filter(Boolean);
   CS = [...S, ...C.filter(c => !c.ser)];
   byKey = {}; [...H, ...V, ...A, ...C, ...B, ...R, ...S].forEach(x => byKey[x.key] = x);
 }
@@ -999,7 +1003,7 @@ function card(x){
     return open((x.cover ? `<img loading="lazy" src="${x.thumb || x.cover}" alt="">` : genCover(x)) + wave(x.id), cap(x.title, s ? t("resume_at", { t: mmss(s.t) }) : x.author)); }
   if(x.type === "c") return open(x.cover ? `<img loading="lazy" src="${x.thumb || x.cover}" alt="">` : genCover(x), cap(x.title, t("pages", { n: x.pages.length })));
   if(x.type === "s"){ const nx = nextEp(x);
-    return `<button class="card k-c k-s" data-open="${x.key}"><div class="art">${x.cover ? `<img loading="lazy" src="${x.thumb || x.cover}" alt="">` : genCover(x)}<span class="eps">${t("episodes_n", { n: x.eps.length })}</span></div>${cap(x.title, nx.started ? t("continue_ep", { n: nx.ep.epN }) : t("series_types"))}</button>`; }
+    return `<button class="card k-c k-s" data-open="${x.key}"><div class="art">${x.cover ? `<img loading="lazy" src="${x.thumb || x.cover}" alt="">` : genCover(x)}${x.eps.length > 1 ? `<span class="eps">${serCount(x)}</span>` : ""}</div>${cap(x.title, nx.started ? epGo(nx) : [x.book && t("tag_book"), t("tag_comic"), x.audio && t("tag_audio")].filter(Boolean).join(" · "))}</button>`; }
   if(x.type === "b"){ const p = store.get("bk:" + x.key, 0);
     return open((x.cover ? `<img loading="lazy" src="${x.thumb || x.cover}" alt="">` : genCover(x)) + (p > 0 && p < 1 ? `<span class="prog"><i style="width:${Math.round(p * 100)}%"></i></span>` : ""), cap(x.title, x.author)); }
   if(x.type === "r") return open(x.image ? `<img loading="lazy" src="${x.thumb || x.image}" alt="">` : `<div class="poem">${esc(x.text)}</div>`, cap(x.title, t("art_" + x.kind)));
@@ -1248,7 +1252,7 @@ function closeSheet(){ $$("#sheet video, #sheet audio").forEach(m => m.pause());
 const listBtn = k => `<button class="btn ghost" data-toggle="${k}">${inList(k) ? t("in_list") : t("add_list")}</button>`;
 function openItem(k, play){
   const x = byKey[k]; if(!x) return; state.current = k; hit(k);
-  if(x.type === "h") openHistory(x, play); else if(x.type === "v") openVideo(x); else if(x.type === "a") openAudio(x); else if(x.type === "c") openBook(k); else if(x.type === "b") openEbook(x); else if(x.type === "r") openArt(x); else if(x.type === "s") openSeries(x);
+  if(x.type === "h") openHistory(x, play); else if(x.type === "v") openVideo(x); else if(x.type === "a") openAudio(x); else if(x.type === "c") openBook(k); else if(x.type === "b") (x.ser ? openSeries(x.ser) : openEbook(x)); else if(x.type === "r") openArt(x); else if(x.type === "s") openSeries(x);
 }
 /* ---------- a series: all episodes of one story in one place ---------- */
 function nextEp(ser){ let last = null;
@@ -1257,18 +1261,21 @@ function nextEp(ser){ let last = null;
   if(last.p < 0.98) return { ep: last.e, started: true, part: last.p };
   const i = ser.eps.indexOf(last.e); return { ep: ser.eps[Math.min(i + 1, ser.eps.length - 1)], started: true };
 }
+const epGo = nx => nx.ep.epN != null ? t(nx.started ? "continue_ep" : "start_ep", { n: nx.ep.epN }) : (nx.started ? t("continue") : "▶ " + t("read_comic"));
+const serCount = x => t(x.eps.some(e => e.epN != null) ? "episodes_n" : "versions_n", { n: x.eps.length });
+const epLabel = e => e.epN != null ? t("episode_n", { n: e.epN }) : (LANG_NAMES[e.lang] || t("tag_comic"));
 function openSeries(ser){
   const nx = nextEp(ser);
   showSheet(`<div class="ser" style="--bg:url('${ser.cover || ""}')">
     <div class="ser-hero"><button class="close" data-close aria-label="${t("close")}">✕</button>
-      <div class="ser-hero-in"><div class="eyebrow">${t("series")} · ${t("episodes_n", { n: ser.eps.length })}</div><h2>${esc(ser.title)}</h2>
+      <div class="ser-hero-in"><div class="eyebrow">${ser.eps.length > 1 ? t("series") + " · " + serCount(ser) : [ser.book && t("tag_book"), t("tag_comic"), ser.audio && t("tag_audio")].filter(Boolean).join(" · ")}</div><h2>${esc(ser.title)}</h2>
         ${ser.desc ? `<p>${esc(ser.desc)}</p>` : ""}
-        <div class="btns"><button class="btn gold" data-ep="${nx.ep.key}">${nx.started ? t("continue_ep", { n: nx.ep.epN }) : t("start_ep1")}</button>${listBtn(ser.key)}</div></div></div>
-    ${ser.book || ser.audio ? `<div class="ser-also">${ser.book ? `<button class="ser-pill" data-open="${ser.book.key}">📖 ${t("tag_book")}</button>` : ""}${ser.audio ? `<button class="ser-pill" data-open="${ser.audio.key}">🎧 ${t("tag_audio")}</button>` : ""}</div>` : ""}
-    <h3 class="ser-h">${t("episodes")}</h3>
+        <div class="btns"><button class="btn gold" data-ep="${nx.ep.key}">${epGo(nx)}</button>${ser.book ? `<button class="btn" data-book="${ser.book.key}">${t("read_the_book")}</button>` : ""}${listBtn(ser.key)}</div></div></div>
+    ${ser.audio ? `<div class="ser-also"><button class="ser-pill" data-open="${ser.audio.key}">🎧 ${t("listen_audio")}</button></div>` : ""}
+    <h3 class="ser-h">${ser.eps.some(e => e.epN != null) ? t("episodes") : t("comics")}</h3>
     <div class="ser-list">${ser.eps.map(e => { const p = store.get("bk:" + e.key, 0);
       return `<button class="ep" data-ep="${e.key}"><span class="ep-cv"><img loading="lazy" src="${e.thumb || e.cover || e.pages[0]}" alt="">${p > 0.02 ? `<i style="width:${Math.round(Math.min(1, p) * 100)}%"></i>` : ""}</span>
-        <span class="ep-tx"><small>${t("episode_n", { n: e.epN })} · ${t("pages", { n: e.pages.length })}</small><b>${esc(e.epTitle || e.title)}</b>${e.desc ? `<span>${esc(e.desc)}</span>` : ""}</span></button>`; }).join("")}</div>
+        <span class="ep-tx"><small>${esc(epLabel(e))} · ${t("pages", { n: e.pages.length })}</small><b>${esc(e.epTitle || e.title)}</b>${e.desc ? `<span>${esc(e.desc)}</span>` : ""}</span></button>`; }).join("")}</div>
   </div>`);
   ser.eps.slice(0, 3).forEach(e => warmComic(e));
 }
