@@ -546,6 +546,7 @@ body.lyr-open{overflow:hidden}
 .ser{background:var(--deep)}
 .ser-hero{position:relative;min-height:min(62vh,520px);display:flex;align-items:flex-end;background:linear-gradient(90deg,rgba(11,15,26,.96) 0,rgba(11,15,26,.75) 45%,rgba(11,15,26,.15) 100%),var(--bg) center 20%/cover no-repeat}
 .ser-hero::after{content:"";position:absolute;inset:auto 0 0 0;height:120px;background:linear-gradient(0deg,var(--deep),transparent)}
+@media (max-width:640px){.ser-hero{background:linear-gradient(0deg,rgba(11,15,26,1) 0,rgba(11,15,26,.85) 50%,rgba(11,15,26,.2) 100%),var(--bg) center top/cover no-repeat}}
 .ser-hero .close{position:absolute;top:14px;right:14px;z-index:3}
 .ser-hero-in{position:relative;z-index:2;padding:clamp(20px,4vw,44px);max-width:620px}
 .ser-hero-in h2{font-family:var(--display);font-weight:600;font-size:clamp(34px,5vw,58px);line-height:1.02;margin:8px 0 0}
@@ -563,6 +564,7 @@ body.lyr-open{overflow:hidden}
 .ep-tx small{color:var(--gold);font-weight:700;font-size:12.5px}
 .ep-tx b{font-size:16px;line-height:1.25}
 .ep-tx span{color:var(--mist);font-size:13.5px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pdf-wait{position:absolute;inset:0;display:grid;place-items:center}.pdf-wait .spin{width:30px;height:30px;border-radius:50%;border:3px solid rgba(0,0,0,.15);border-top-color:var(--gold);animation:rot .8s linear infinite}@keyframes rot{to{transform:rotate(1turn)}}
 .art-full{display:flex;justify-content:center;background:#E9E4DA;padding:clamp(16px,3vw,34px)}
 .art-full img{max-height:76vh;width:auto;max-width:100%;object-fit:contain;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 
@@ -862,7 +864,7 @@ try{document.fonts.load('1em "Bebas Neue"').then(go,go)}catch(e){go()}setTimeout
 <div class="amb-mini" id="amb-mini" hidden><i></i><span></span><button data-amb-stop aria-label="Stop">✕</button></div>
 
 {{ data|json_script:"app-data" }}
-<script src="{% static 'world/i18n.js' %}?v=11"></script>
+<script src="{% static 'world/i18n.js' %}?v=12"></script>
 <script>
 "use strict";
 const DATA = JSON.parse(document.getElementById("app-data").textContent);
@@ -1772,6 +1774,7 @@ function buildPages(x, single){
   if(x.type === "b"){
     P.push(x.cover ? { cls: "img", html: `<img src="${x.cover}" alt="">` } : { cls: "cover", html: `${LOGO}<div class="c-eb">${t("tag_book")}</div><h2 style="margin-top:14px">${esc(x.title)}</h2><div class="c-by">${esc(x.author)}</div>` });
     if(x.pdf && bk.pdfN){ for(let i = 1; i <= bk.pdfN; i++) P.push({ cls: "pdf", pdf: i, html: "" }); }
+    else if(x.pdf) P.push({ cls: "pdf", html: `<div class="pdf-wait"><span class="spin"></span></div>` });   // first pages arrive in a moment
     else {
       const wide = ["ja", "zh", "ko"].includes(x.lang);
       x.chapters.forEach(ch => chunkText(ch.text.replace(/\s*\n+\s*/g, " "), (single ? 300 : 380) / (wide ? 2.2 : 1)).forEach((c, k) =>
@@ -1844,7 +1847,7 @@ const bookSteps = () => bk.single ? bk.pages.length : bk.pages.length / 2;
 function renderBook(){
   if(bk.single){ setHalf("left", null); setHalf("right", bk.pages[bk.i]); } else { setHalf("left", bk.pages[2 * bk.i]); setHalf("right", bk.pages[2 * bk.i + 1]); }
   const s = bookSteps(); $("#bk-prev").disabled = bk.i === 0; $("#bk-next").disabled = bk.i >= s - 1;
-  if(bk.x && (bk.x.type === "b" || bk.x.type === "c") && s > 1) store.set("bk:" + bk.x.key, bk.i / (s - 1));
+  if(bk.x && (bk.x.type === "b" || bk.x.type === "c") && s > 1 && !(bk.x.pdf && !bk.pdfN)) store.set("bk:" + bk.x.key, bk.i / (s - 1));
   $("#bk-pos").textContent = bk.i === 0 ? t("cover") : bk.i === s - 1 ? t("the_end") : t("page_of", { a: bk.i, b: s - 2 });
   fillPdf();
   if(bk.x && bk.x.type === "c"){ const i = bk.single ? bk.i : 2 * bk.i;
@@ -1970,7 +1973,7 @@ $("#q").addEventListener("blur", () => { if(!$("#q").value) $("#top").classList.
 
 /* ---------- start ---------- */
 build(); applyStatic(); route();
-(window.requestIdleCallback || setTimeout)(() => { import("{% static 'world/pdfjs/pdf.min.js' %}").then(m => { if(!pdfLib){ pdfLib = m; pdfLib.GlobalWorkerOptions.workerSrc = "{% static 'world/pdfjs/pdf.worker.min.js' %}"; } }).catch(() => {}); }, 2500);
+setTimeout(() => (window.requestIdleCallback || (f => f()))(() => { import("{% static 'world/pdfjs/pdf.min.js' %}").then(m => { if(!pdfLib){ pdfLib = m; pdfLib.GlobalWorkerOptions.workerSrc = "{% static 'world/pdfjs/pdf.worker.min.js' %}"; } }).catch(() => {}); }), 2500);
 const warmCard = ev => { const c = ev.target.closest && ev.target.closest("[data-open]"); if(!c) return; const x = byKey[c.dataset.open]; if(!x) return;
   if(x.type === "c") warmComic(x); else if(x.type === "s") warmComic(nextEp(x).ep); else if(x.type === "b" && x.pdf && !warmed.has(x.pdf)){ warmed.add(x.pdf); fetch(x.pdf, { headers: { Range: "bytes=0-262143" } }).catch(() => {}); } };
 document.addEventListener("pointerover", warmCard, { passive: true }); document.addEventListener("touchstart", warmCard, { passive: true });
