@@ -201,7 +201,7 @@ class EbookAdmin(admin.ModelAdmin):
 
     @admin.display(boolean=True, description="PDF")
     def has_pdf(self, o):
-        return bool(o.pdf)
+        return bool(o.pdf_url or o.pdf)
 
 
 @admin.register(MusicTrack)

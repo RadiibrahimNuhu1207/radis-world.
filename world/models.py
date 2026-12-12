@@ -333,6 +333,10 @@ class Ebook(models.Model):
     cover = models.ImageField(upload_to="books/covers/", blank=True)
     pdf = models.FileField(upload_to="books/pdf/", blank=True,
                            help_text="Upload the book as a PDF (Word: File → Save as PDF). Or leave empty and type chapters below.")
+    # Link to the PDF kept outside the server (the public radis-world-media repo on GitHub Pages),
+    # so books don't use the 512 MB disk. Used instead of `pdf` when set.
+    pdf_url = models.URLField("PDF link", max_length=500, blank=True,
+                              help_text="Optional. A link to the PDF kept elsewhere (used instead of the uploaded file).")
     allow_download = models.BooleanField(default=False, help_text="Show a Download button for the PDF")
     language = models.CharField(max_length=5, choices=LANGUAGES, default="sw")
     status = models.CharField(max_length=12, choices=Status.choices, default=Status.DRAFT)
@@ -347,7 +351,7 @@ class Ebook(models.Model):
 
     def as_dict(self):
         return {"id": self.slug, "title": self.title, "author": self.author, "desc": self.description,
-                "cover": url(self.cover), "thumb": thumb(self.cover), "pdf": url(self.pdf), "dl": self.allow_download and bool(self.pdf),
+                "cover": url(self.cover), "thumb": thumb(self.cover), "pdf": self.pdf_url or url(self.pdf), "dl": self.allow_download and bool(self.pdf_url or self.pdf),
                 "lang": self.language, "featured": self.featured,
                 "chapters": [{"title": c.title, "text": c.text} for c in self.chapters.all()]}
 
