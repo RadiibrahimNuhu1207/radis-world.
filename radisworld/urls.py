@@ -3,7 +3,7 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import path
 
-from world import accounts, views
+from world import accounts, social, views
 
 urlpatterns = [
     path("", views.home, name="home"),
@@ -28,6 +28,8 @@ urlpatterns = [
     path("api/account/reset/", accounts.forgot_reset),
     path("api/account/profile/", accounts.update_profile),
     path("api/hit/", accounts.hit),
+    path("auth/<str:provider>/", social.start, name="social_start"),
+    path("auth/<str:provider>/callback/", social.callback, name="social_callback"),
     path("admin/", admin.site.urls),
 ]
 

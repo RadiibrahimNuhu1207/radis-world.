@@ -9,6 +9,7 @@ from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_POST
 
 from .accounts import me_dict
+from .social import providers as social_providers
 from .avatars import AVATARS
 from .models import (SECURITY_QUESTIONS, LANGUAGES, REGIONS, TOPICS, Artwork, Audiobook, Comic, Ebook, HistoryEntry, MusicTrack, PushSubscription,
                      Status, Video)
@@ -39,7 +40,8 @@ def home(request):
     if not request.user.is_authenticated:          # members only: everyone signs in or creates an account first
         return render(request, "world/welcome.html", {"avatars": [{"id": i, "group": g, "name": n, "src": static(f"world/avatars/{i}.webp")} for i, g, n in AVATARS],
                                                       "questions": [k for k, _ in SECURITY_QUESTIONS],
-                                                      "wall": [static(f"world/avatars/{i}.webp") for i, g, _ in AVATARS if g == "story"]})
+                                                      "wall": [static(f"world/avatars/{i}.webp") for i, g, _ in AVATARS if g == "story"],
+                                                      "social": social_providers(), "login_failed": request.GET.get("login") == "failed"})
     return render(request, "world/index.html", {"data": {**app_data(), "me": me_dict(request.user)},
                                                 "vapid_public_key": settings.VAPID_PUBLIC_KEY})
 

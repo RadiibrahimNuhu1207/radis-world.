@@ -233,7 +233,7 @@ from django.db.models import Count
 from django.templatetags.static import static
 from django.utils import timezone
 
-from .models import Profile, Visit
+from .models import Profile, SocialLogin, Visit
 
 
 class ProfileInline(admin.StackedInline):
@@ -244,12 +244,21 @@ class ProfileInline(admin.StackedInline):
     verbose_name_plural = "Profile (avatar and security question; the answer is stored scrambled and cannot be read)"
 
 
+class SocialInline(admin.TabularInline):
+    model = SocialLogin
+    extra = 0
+    fields = ("provider", "created")
+    readonly_fields = ("provider", "created")
+    can_delete = False
+    verbose_name_plural = "Signs in with"
+
+
 admin.site.unregister(User)
 
 
 @admin.register(User)
 class MemberAdmin(BaseUserAdmin):
-    inlines = [ProfileInline]
+    inlines = [ProfileInline, SocialInline]
     list_display = ("pic", "username", "date_joined", "last_login", "visit_count", "is_staff")
     list_display_links = ("pic", "username")
     ordering = ("-date_joined",)

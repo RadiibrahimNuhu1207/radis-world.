@@ -451,6 +451,20 @@ class Profile(models.Model):
         return self.user.username
 
 
+class SocialLogin(models.Model):
+    """A member who signs in with Google or Facebook instead of a password."""
+    user = models.ForeignKey("auth.User", on_delete=models.CASCADE, related_name="social")
+    provider = models.CharField(max_length=20)
+    uid = models.CharField(max_length=100)
+    created = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ("provider", "uid")
+
+    def __str__(self):
+        return f"{self.user.username} ({self.provider})"
+
+
 class Visit(models.Model):
     """One page view or one opened item. Visitors are counted by a random id in a cookie, not by name."""
     when = models.DateTimeField(auto_now_add=True, db_index=True)
