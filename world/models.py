@@ -198,7 +198,18 @@ class Video(models.Model):
     youtube_id = models.CharField(max_length=11, unique=True, help_text="Paste a YouTube link — the id is taken from it")
     title = models.CharField(max_length=255, blank=True)
     description = models.TextField(blank=True)
+    class Topic(models.TextChoices):
+        SIMULIZI = "simulizi", "Simulizi (stories)"
+        HISTORIA = "historia", "Historia & watu (history & people)"
+        MASHAIRI = "mashairi", "Mashairi (poetry)"
+        MAISHA = "maisha", "Afya & maisha (health & life)"
+        VITABU = "vitabu", "Vitabu (books)"
+        TEASER = "teaser", "Teasers"
+
     kind = models.CharField(max_length=10, choices=Kind.choices, default=Kind.STORY)
+    topic = models.CharField(max_length=12, choices=Topic.choices, blank=True, help_text="Which row it shows in on the Videos page")
+    duration = models.PositiveIntegerField(default=0, help_text="Length in seconds")
+    views = models.PositiveIntegerField(default=0, help_text="YouTube views (for the Most watched row)")
     language = models.CharField(max_length=5, choices=LANGUAGES, default="sw")
     published = models.DateTimeField(null=True, blank=True)
     featured = models.BooleanField(default=False)
@@ -222,6 +233,7 @@ class Video(models.Model):
     def as_dict(self):
         return {
             "id": self.youtube_id, "title": self.title, "desc": self.description[:600], "kind": self.kind,
+            "topic": self.topic, "dur": self.duration, "views": self.views,
             "lang": self.language, "featured": self.featured,
             "date": self.published.date().isoformat() if self.published else None,
             "thumb": f"https://i.ytimg.com/vi/{self.youtube_id}/hqdefault.jpg",

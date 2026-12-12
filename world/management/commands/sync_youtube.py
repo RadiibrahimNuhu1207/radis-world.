@@ -82,8 +82,22 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument("--channel", help="Override YOUTUBE_CHANNEL (id, handle or link)")
+        parser.add_argument("--json", help="Import a prepared list instead (a link or file of JSON: id, title, published, duration, views, topic, kind)")
 
     def handle(self, *args, **opts):
+        if opts.get("json"):
+            src = opts["json"]
+            items = json.loads(fetch(src) if src.startswith("http") else open(src, encoding="utf-8").read())
+            added = 0
+            for it in items:
+                pub = it.get("published")
+                v, created = Video.objects.update_or_create(youtube_id=it["id"], defaults={
+                    "title": it["title"], "topic": it.get("topic", ""), "kind": it.get("kind", "story"),
+                    "duration": it.get("duration", 0), "views": it.get("views", 0),
+                    "published": datetime.fromisoformat(pub.replace("Z", "+00:00")) if pub else None})
+                added += created
+            self.stdout.write(self.style.SUCCESS(f"{len(items)} videos in the list, {added} new."))
+            return
         channel = opts.get("channel") or settings.YOUTUBE_CHANNEL_ID or settings.YOUTUBE_CHANNEL
         if not channel:
             raise CommandError("Set YOUTUBE_CHANNEL_ID in .env (your channel id UC...).")
