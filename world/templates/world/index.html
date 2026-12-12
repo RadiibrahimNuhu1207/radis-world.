@@ -864,7 +864,7 @@ try{document.fonts.load('1em "Bebas Neue"').then(go,go)}catch(e){go()}setTimeout
 <div class="amb-mini" id="amb-mini" hidden><i></i><span></span><button data-amb-stop aria-label="Stop">✕</button></div>
 
 {{ data|json_script:"app-data" }}
-<script src="{% static 'world/i18n.js' %}?v=13"></script>
+<script src="{% static 'world/i18n.js' %}?v=14"></script>
 <script>
 "use strict";
 const DATA = JSON.parse(document.getElementById("app-data").textContent);
@@ -1242,11 +1242,23 @@ function setLang(l){
   if(state.current && $("#sheet").classList.contains("on")) openItem(state.current);
 }
 
+/* ---------- the phone's Back button closes what is open (reader, lyrics, sheet) instead of leaving the app ---------- */
+let layers = 0, ignorePop = 0;
+function pushLayer(){ layers++; history.pushState({ rw: layers }, "", location.href); }
+function popLayer(mode){ if(mode === "nav"){ layers = 0; return; } if(mode === "pop" || layers <= 0) return; layers--; ignorePop++; history.back(); }
+function closeTop(){
+  if($("#lyr-full")) return lyricsFull(false, "pop");
+  if($("#book-ov").classList.contains("on")) return closeBook("pop");
+  if($("#sheet").classList.contains("on")) return closeSheet("pop");
+}
+addEventListener("popstate", e => { if(ignorePop){ ignorePop--; return; }
+  const d = (e.state && e.state.rw) || 0; while(layers > d){ layers--; closeTop(); } });
+
 /* ---------- sheets ---------- */
 const autoRatio = () => (innerWidth >= innerHeight ? "16x9" : "9x16");
-function showSheet(html){ $("#sheet-in").innerHTML = html; $("#sheet").classList.add("on"); document.body.style.overflow = "hidden"; $("#sheet").scrollTop = 0;
+function showSheet(html){ if(!$("#sheet").classList.contains("on")) pushLayer(); $("#sheet-in").innerHTML = html; $("#sheet").classList.add("on"); document.body.style.overflow = "hidden"; $("#sheet").scrollTop = 0;
   const c = $("#sheet .close"); c && c.focus({ preventScroll: true }); }
-function closeSheet(){ $$("#sheet video, #sheet audio").forEach(m => m.pause()); stopNarration(); $("#sheet").classList.remove("on");
+function closeSheet(mode){ if(!$("#sheet").classList.contains("on")) return; popLayer(mode); $$("#sheet video, #sheet audio").forEach(m => m.pause()); stopNarration(); $("#sheet").classList.remove("on");
   $("#sheet-in").innerHTML = ""; document.body.style.overflow = ""; state.current = null;
   if(/^#[hvacbrs]-/.test(location.hash)) history.replaceState(null, "", "#" + (current || "home")); }
 const listBtn = k => `<button class="btn ghost" data-toggle="${k}">${inList(k) ? t("in_list") : t("add_list")}</button>`;
@@ -1506,10 +1518,10 @@ function openAudio(a){
 function setAbMode(m){ P.mode = m; store.set("abMode", m);
   $$(".ab-mode button").forEach(b => b.classList.toggle("on", b.dataset.m === m));
   const c = $("#lyr-card"); if(c){ c.hidden = m !== "read"; if(m === "read") followLyr(true); } }
-function lyricsFull(on){
+function lyricsFull(on, mode){
   let ov = $("#lyr-full");
-  if(!on){ if(ov) ov.remove(); document.body.classList.remove("lyr-open"); followLyr(true); return; }
-  const a = P.a; if(!a) return;
+  if(!on){ if(ov){ popLayer(mode); ov.remove(); } document.body.classList.remove("lyr-open"); followLyr(true); return; }
+  const a = P.a; if(!a || ov) return; pushLayer();
   document.body.insertAdjacentHTML("beforeend", `<div class="lyr-full" id="lyr-full" style="--lc:${P.color}" role="dialog" aria-modal="true">
     <div class="lf-top"><div class="lf-cv">${a.thumb || a.cover ? `<img src="${a.thumb || a.cover}" alt="">` : ""}</div><div><b>${esc(a.title)}</b><span>${esc((chap() || {}).title || "")}</span></div>
       <button class="pl-sm" data-ab="full-off" aria-label="${t("close")}">${svgI("shrink")}</button></div>
@@ -1872,7 +1884,7 @@ async function openBook(k){
   for(const key in pdfImg) delete pdfImg[key];
   const saved = (x.type === "b" || x.type === "c") ? store.get("bk:" + k, 0) : 0;
   const toSaved = () => { if(saved > 0 && saved < 0.98){ bk.i = Math.min(bookSteps() - 1, Math.round(saved * (bookSteps() - 1))); renderBook(); } };
-  $("#book-ov").classList.add("on"); document.body.style.overflow = "hidden"; layoutBook(); toSaved();
+  if(!$("#book-ov").classList.contains("on")) pushLayer(); $("#book-ov").classList.add("on"); document.body.style.overflow = "hidden"; layoutBook(); toSaved();
   sfx(SFX.open); $("#bk-next").focus();
   if(x.type === "b" && x.pdf){                       // the book is already open on its cover; pages arrive in the background
     try{ const pdf = await loadPdf(x.pdf); if(bk.x !== x) return; bk.pdf = pdf; bk.pdfN = pdf.numPages;
@@ -1880,7 +1892,7 @@ async function openBook(k){
     catch(e){ if(bk.x === x) toast(t("err_generic")); }
   }
 }
-function closeBook(){ $("#book-ov").classList.remove("on"); sfx(SFX.close); if(!$("#sheet").classList.contains("on")) document.body.style.overflow = "";
+function closeBook(mode){ if(!$("#book-ov").classList.contains("on")) return; popLayer(mode); $("#book-ov").classList.remove("on"); sfx(SFX.close); if(!$("#sheet").classList.contains("on")) document.body.style.overflow = "";
   if(/^#c-/.test(location.hash)) history.replaceState(null, "", "#" + (current || "home")); }
 async function flip(dir){
   const ni = bk.i + dir; if(bk.busy || ni < 0 || ni >= bookSteps()) return;
@@ -1905,7 +1917,7 @@ async function flip(dir){
   bk.i = ni; renderBook(); leaf.remove(); bk.busy = false;
 }
 $("#bk-music").onclick = () => { const order = [null, ...AMB_ORDER]; playAmb(order[(order.indexOf(ambTrack) + 1) % order.length] || null); };
-$("#bk-next").onclick = () => flip(1); $("#bk-prev").onclick = () => flip(-1); $("#bk-close").onclick = closeBook;
+$("#bk-next").onclick = () => flip(1); $("#bk-prev").onclick = () => flip(-1); $("#bk-close").onclick = () => closeBook();
 function paintSound(){ $("#bk-sound").textContent = bookSound ? t("sound_on") : t("sound_off"); $("#bk-sound").setAttribute("aria-pressed", bookSound); }
 $("#bk-sound").onclick = () => { bookSound = !bookSound; store.set("bookSound", bookSound); paintSound(); };
 $("#book").addEventListener("click", ev => { const r = $("#book").getBoundingClientRect(); let x = (ev.clientX - r.left) / r.width;
@@ -1923,7 +1935,7 @@ document.addEventListener("click", ev => {
   if((b = el("[data-amb]"))) return playAmb(b.dataset.amb);
   if((b = el("[data-amb-stop]"))) return playAmb(null);
   if((b = el("[data-acct]"))) return accountSheet();
-  if((b = el("[data-close]"))) return closeSheet();
+  if((b = el("[data-close]"))) return closeSheet(b.tagName === "A" && b.getAttribute("href") ? "nav" : undefined);
   if((b = el("[data-book]"))) return openBook(b.dataset.book);
   if((b = el("[data-ep]"))){ const e = byKey[b.dataset.ep]; if(e){ hit(e.key); openBook(e.key); } return; }
   if((b = el("[data-toggle]"))) return toggleList(b.dataset.toggle);
@@ -1961,7 +1973,7 @@ function route(){
   let h = decodeURIComponent((location.hash || "#home").slice(1));
   const deep = h.match(/^([hvacbrs])-(.+)$/);
   if(deep){ if(!current){ RENDER.home(); rendered.home = 1; show("home"); } const k = deep[1] + ":" + deep[2]; if(byKey[k]) openItem(k); return; }
-  if($("#sheet").classList.contains("on")) closeSheet();
+  if($("#sheet").classList.contains("on")) closeSheet("nav");
   if(h.startsWith("list/")){ renderList(h.slice(5)); show("list"); return; }
   if(!RENDER[h]) h = "home";
   if(!rendered[h] || ["mylist", "settings"].includes(h)){ RENDER[h](); rendered[h] = 1; }
