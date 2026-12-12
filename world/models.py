@@ -304,7 +304,10 @@ class ComicPage(models.Model):
 
     @property
     def src(self):
-        return self.image_url or (self.image.url if self.image else "")
+        """Page picture as a ~1100px web copy, so a comic opens at once (full-size originals are kept)."""
+        if self.image_url:
+            return re.sub(r"(radis-world-media(?:@[\w.-]+)?)/comics/", r"\1/comics-web/", self.image_url, count=1)
+        return thumb(self.image, 1100) if self.image else ""
 
 
 # ---------------------------------------------------------------- books (e-books)
