@@ -36,6 +36,14 @@ main{position:relative;z-index:2;min-height:100vh;min-height:100dvh;display:grid
 .brand ul{list-style:none;padding:0;margin:22px 0 0;display:flex;flex-wrap:wrap;gap:8px}
 .brand li{font-size:13px;font-weight:700;color:var(--ink);padding:7px 12px;border-radius:999px;background:rgba(244,248,255,.08);box-shadow:0 0 0 1px var(--line)}
 .card{background:rgba(18,26,42,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px var(--line);padding:clamp(20px,3vw,30px)}
+.social{display:flex;flex-direction:column;gap:10px;margin-bottom:18px}
+.soc{display:flex;align-items:center;justify-content:center;gap:12px;padding:13px 16px;border-radius:999px;font-weight:700;font-size:15.5px;text-decoration:none}
+.soc svg{width:22px;height:22px;flex:none}
+.soc.g{background:#fff;color:#1f1f1f} .soc.f{background:#1877F2;color:#fff}
+.soc:focus-visible{outline:3px solid var(--gold,#E8B04B);outline-offset:2px}
+.or{display:flex;align-items:center;gap:12px;color:var(--mist);font-size:13px;margin-top:6px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.social-err{margin:0;color:#ff9b8a;font-size:14px;text-align:center}
 .tabs{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--s1);box-shadow:0 0 0 1px var(--line);margin-bottom:22px}
 .tabs button{flex:1;border:0;background:none;color:var(--mist);font-weight:700;padding:11px;border-radius:999px;cursor:pointer;font-size:14.5px}
 .tabs button[aria-selected="true"]{background:var(--ink);color:var(--night)}
@@ -92,6 +100,12 @@ small{font-weight:500;color:var(--mist);font-size:12.5px;line-height:1.4}
     <ul><li data-i="stories_short"></li><li data-i="history"></li><li data-i="books"></li><li data-i="audiobooks"></li><li data-i="comics"></li><li data-i="art"></li></ul>
   </section>
   <section class="card">
+    {% if social.google or social.facebook %}<div class="social">
+      {% if login_failed %}<p class="social-err" data-i="social_failed"></p>{% endif %}
+      {% if social.google %}<a class="soc g" href="/auth/google/"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 38.2 44 33 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span data-i="cont_google"></span></a>{% endif %}
+      {% if social.facebook %}<a class="soc f" href="/auth/facebook/"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.5 1.6-1.5h1.7V4.4c-.3 0-1.3-.1-2.5-.1-2.5 0-4.1 1.5-4.1 4.3v2.3H7.4V14h2.8v8z"/></svg><span data-i="cont_facebook"></span></a>{% endif %}
+      <div class="or"><span data-i="or"></span></div>
+    </div>{% endif %}
     <div class="tabs" role="tablist"><button data-tab="up" role="tab" data-i="create_account"></button><button data-tab="in" role="tab" data-i="sign_in"></button></div>
 
     <form id="f-in" novalidate>
@@ -145,7 +159,7 @@ small{font-weight:500;color:var(--mist);font-size:12.5px;line-height:1.4}
 <div class="foot">© Radi the Storyteller · <a href="/privacy/">Privacy</a></div>
 
 {{ avatars|json_script:"avatars" }}{{ questions|json_script:"questions" }}
-<script src="{% static 'world/i18n.js' %}?v=16"></script>
+<script src="{% static 'world/i18n.js' %}?v=17"></script>
 <script>
 (function(){
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
