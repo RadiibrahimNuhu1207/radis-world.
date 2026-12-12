@@ -105,7 +105,7 @@ Signing in with Google or Facebook
 If you choose Continue with Google or Continue with Facebook, we receive only your first name and an account number from Google or Facebook, used to recognise you next time. We do not receive your password, email, friends or posts, and we never post anything for you.
 
 Deleting your account and data
-You can ask us at any time to delete your account and everything we keep about you. Send a message to Radi the Storyteller through the YouTube channel https://www.youtube.com/@radibrahimnuhu (or by email to athumanibrahim128@gmail.com) with the name you use on Radi's World. We delete the account within 7 days. If you signed in with Facebook, you can also remove Radi's World from your Facebook settings under Apps and websites.
+You can ask us at any time to delete your account and everything we keep about you. Send a message to Radi the Storyteller through the YouTube channel https://www.youtube.com/@radibrahimnuhu with the name you use on Radi's World. We delete the account within 7 days. If you signed in with Facebook, you can also remove Radi's World from your Facebook settings under Apps and websites.
 
 Visit counts
 To know how many people visit and what they open, we count page views. Each browser gets a random number in a cookie; we do not keep your IP address. Audiobooks you save for offline listening stay on your own device.
