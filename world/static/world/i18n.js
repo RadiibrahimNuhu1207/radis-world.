@@ -13,7 +13,7 @@ const I18N_ROWS = {
   sections:     ["Sections", "Sehemu", "Sections", "الأقسام", "메뉴", "メニュー", "栏目", "Secciones"],
   home:         ["Home", "Nyumbani", "Accueil", "الرئيسية", "홈", "ホーム", "首页", "Inicio"],
   stories:      ["Videos", "Video", "Vidéos", "فيديو", "동영상", "動画", "视频", "Vídeos"],
-  stories_short:["Stories", "Hadithi", "Récits", "حكايات", "이야기", "物語", "故事", "Historias"],
+  stories_short:["Videos", "Video", "Vidéos", "فيديو", "동영상", "動画", "视频", "Vídeos"],
   audiobooks:   ["Audiobooks", "Vitabu vya sauti", "Livres audio", "كتب صوتية", "오디오북", "オーディオブック", "有声书", "Audiolibros"],
   audio_short:  ["Audio", "Sauti", "Audio", "صوتيات", "오디오", "音声", "有声", "Audio"],
   comics:       ["Comics", "Vitabu vya picha", "BD", "قصص مصورة", "만화", "コミック", "漫画", "Cómics"],
