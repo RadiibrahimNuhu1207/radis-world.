@@ -122,10 +122,10 @@ def oembed_title(video_id):
 @admin.register(Video)
 class VideoAdmin(admin.ModelAdmin):
     form = VideoForm
-    list_display = ("thumb", "title", "kind", "language", "published", "status", "featured")
+    list_display = ("thumb", "title", "topic", "kind", "language", "published", "status", "featured")
     list_display_links = ("title",)
-    list_editable = ("kind", "status", "featured")
-    list_filter = ("kind", "language", "status")
+    list_editable = ("topic", "kind", "status", "featured")
+    list_filter = ("topic", "kind", "language", "status")
     search_fields = ("title", "description", "youtube_id")
     actions = [publish, unpublish]
 

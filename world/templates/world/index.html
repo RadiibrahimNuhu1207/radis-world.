@@ -311,6 +311,13 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stro
   background:radial-gradient(80% 140% at 100% 0%, rgba(77,163,255,.22), transparent 60%), var(--s1);box-shadow:inset 0 0 0 1px var(--line)}
 .yt-band b{font-weight:600}
 
+.vhero{position:relative;min-height:min(68vh,560px);display:flex;align-items:flex-end;margin-bottom:8px;
+  background:linear-gradient(90deg,rgba(11,15,26,.95) 0,rgba(11,15,26,.7) 40%,rgba(11,15,26,.1) 100%),linear-gradient(0deg,var(--deep) 0,transparent 35%),var(--bg) center/cover no-repeat}
+.vhero-in{padding:clamp(22px,4vw,56px) var(--pad);max-width:680px}
+.vhero-in h1{font-family:var(--display);font-weight:600;font-size:clamp(30px,4.6vw,56px);line-height:1.05;margin:8px 0 6px}
+.vhero-in .meta{color:#D5DDEB;margin-bottom:16px}
+@media (max-width:640px){.vhero{min-height:62vh;background:linear-gradient(0deg,var(--deep) 0,rgba(11,15,26,.85) 45%,rgba(11,15,26,.15) 100%),var(--bg) center/cover no-repeat}}
+.card .dur{position:absolute;right:8px;bottom:8px;z-index:2;font-size:12px;font-weight:700;color:#fff;background:rgba(0,0,0,.78);border-radius:5px;padding:2px 6px}
 .channel{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:28px;align-items:center;padding:18px var(--pad) 8px}
 .channel-player{aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 0 0 1px var(--line), 0 30px 60px rgba(0,0,0,.45)}
 .channel-player iframe{width:100%;height:100%;border:0;display:block}
@@ -864,7 +871,7 @@ try{document.fonts.load('1em "Bebas Neue"').then(go,go)}catch(e){go()}setTimeout
 <div class="amb-mini" id="amb-mini" hidden><i></i><span></span><button data-amb-stop aria-label="Stop">✕</button></div>
 
 {{ data|json_script:"app-data" }}
-<script src="{% static 'world/i18n.js' %}?v=14"></script>
+<script src="{% static 'world/i18n.js' %}?v=15"></script>
 <script>
 "use strict";
 const DATA = JSON.parse(document.getElementById("app-data").textContent);
@@ -998,7 +1005,7 @@ function card(x){
   const cap = (a, b) => `<div class="cap"><b>${esc(a)}</b>${b ? `<small>${esc(b)}</small>` : ""}</div>`;
   const open = (inner, c) => `<button class="card k-${x.type}" data-open="${x.key}"><div class="art">${inner}</div>${c}</button>`;
   if(x.type === "h") return open((x.art ? `<img loading="lazy" src="${x.tart || x.art}" alt=""><span class="yrb">${esc(x.ylab)}<small>${esc(regName(x.region))}</small></span>` : plate(x)) + (x.video ? PLAY : ""), cap(x.title, [x.place, x.date].filter(Boolean).join(", ")));
-  if(x.type === "v") return open(`<img loading="lazy" src="${x.thumb}" alt="">${x.kind !== "story" ? `<span class="tag">${esc(t("k_" + x.kind))}</span>` : ""}${PLAY}`, cap(x.title, fullDate(x.date)));
+  if(x.type === "v") return open(`<img loading="lazy" src="${x.thumb}" alt="">${x.kind !== "story" ? `<span class="tag">${esc(t("k_" + x.kind))}</span>` : ""}${x.dur ? `<span class="dur">${mmss(x.dur)}</span>` : ""}${PLAY}`, cap(x.title.split("|")[0].trim(), fullDate(x.date)));
   if(x.type === "a"){ const s = store.get("ab:" + x.id, null);
     return open((x.cover ? `<img loading="lazy" src="${x.thumb || x.cover}" alt="">` : genCover(x)) + wave(x.id), cap(x.title, s ? t("resume_at", { t: mmss(s.t) }) : x.author)); }
   if(x.type === "c") return open(x.cover ? `<img loading="lazy" src="${x.thumb || x.cover}" alt="">` : genCover(x), cap(x.title, t("pages", { n: x.pages.length })));
@@ -1105,16 +1112,24 @@ function renderHome(){
   startHero();
 }
 function renderStories(){
-  const ch = ytChannel(), kinds = ["all", ...new Set(V.map(v => v.kind))];
-  const items = V.filter(v => state.kind === "all" || v.kind === state.kind);
-  const up = DATA.channel_id ? "UU" + DATA.channel_id.slice(2) : "";
-  $("#v-stories").innerHTML = `<div class="page-h"><h1>${t("stories")}</h1><p>${t("stories_p")}</p></div>
-    ${up ? `<div class="channel"><div class="channel-player"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/videoseries?list=${up}&rel=0&modestbranding=1"
-      title="Radi Stories" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
-      <div class="channel-side"><h2>${t("watch_channel")}</h2><p>${t("channel_p")}</p>
-      ${ch ? `<a class="btn blue sm" href="${ch}" target="_blank" rel="noopener">${t("subscribe_yt")}</a>` : ""}</div></div>` : ""}
-    ${V.length ? `<div class="filters"><div class="chips">${kinds.map(k => `<button class="chip" data-kind="${k}" aria-pressed="${state.kind === k}">${t(k === "all" ? "all" : "k_" + k)}</button>`).join("")}</div></div>` : ""}
-    ${items.length ? `<div class="grid">${items.map(card).join("")}</div>` : ""}`;
+  const ch = ytChannel(), long = V.filter(v => v.kind !== "short"), hero = V.find(v => v.featured) || long[0] || V[0];
+  const row = (title, items) => items.length ? `<section class="row"><div class="row-h"><h2>${esc(title)}</h2></div><div class="track">${items.slice(0, 24).map(card).join("")}</div></section>` : "";
+  /* series: a name before ":" shared by two or more videos (episodes, teasers) */
+  const base = v => v.title.split(/[:|]/)[0].replace(/\s+(sehemu|episode|ep)\.?\s*(ya\s*)?\d+.*$/i, "").trim();
+  const names = [...new Set(V.map(base))].filter(n => n.split(" ").length >= 2 && V.filter(v => v.title.toLowerCase().includes(n.toLowerCase())).length >= 2);
+  const series = names.map(n => [n, V.filter(v => v.title.toLowerCase().includes(n.toLowerCase())).sort((x, y) => (x.date || "").localeCompare(y.date || ""))]);
+  const topics = ["simulizi", "historia", "mashairi", "maisha", "vitabu", "teaser"];
+  $("#v-stories").innerHTML = (hero ? `<section class="vhero" style="--bg:url('https://i.ytimg.com/vi/${hero.id}/maxresdefault.jpg'),url('${hero.thumb}')">
+      <div class="vhero-in"><div class="eyebrow">▶ ${t("stories")}</div><h1>${esc(hero.title.split("|")[0].trim())}</h1>
+        <div class="meta">${esc(fullDate(hero.date))}${hero.dur ? " · " + mmss(hero.dur) : ""}</div>
+        <div class="btns"><button class="btn gold" data-open="${hero.key}">${t("play_now")}</button>${listBtn(hero.key)}
+        ${ch ? `<a class="btn ghost" href="${ch}?sub_confirmation=1" target="_blank" rel="noopener">${t("subscribe_yt")}</a>` : ""}</div></div></section>` : "")
+    + (V.length ? row(t("new_videos"), long)
+      + row(t("most_watched"), long.slice().sort((x, y) => (y.views || 0) - (x.views || 0)))
+      + series.map(([n, items]) => row(n, items)).join("")
+      + topics.map(k => row(t("vt_" + k), V.filter(v => v.topic === k))).join("")
+      + row(t("k_other"), V.filter(v => !topics.includes(v.topic)))
+      : `<div class="wrap" style="margin-top:14px"><div class="empty">${t("empty_stories")}</div></div>`);
 }
 function renderSimple(id, items, head, p, empty, cls){ const tall = cls === true ? "tall" : (cls || "");
   $("#v-" + id).innerHTML = `<div class="page-h"><h1>${head}</h1><p>${p}</p></div>` +
