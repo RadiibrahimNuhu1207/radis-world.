@@ -14,10 +14,10 @@ import urllib.parse
 import urllib.request
 
 from django.conf import settings
+from django.core import signing
 from django.contrib.auth import login
 from django.contrib.auth.models import User
 from django.db import transaction
-from django.http import HttpResponseBadRequest
 from django.shortcuts import redirect
 
 from .avatars import AVATAR_IDS
@@ -47,8 +47,9 @@ def _get(url, data=None):
 def start(request, provider):
     if not providers().get(provider):
         return redirect("/")
-    state = secrets.token_urlsafe(24)
-    request.session["oauth_state"] = state
+    # a signed, time-limited state: works even when the phone's Facebook/Google app opens the return link
+    # in a different browser than the one that started (so no session cookie can be relied on)
+    state = signing.dumps({"p": provider, "n": secrets.token_urlsafe(8)}, salt="oauth")
     if provider == "google":
         q = {"client_id": settings.GOOGLE_CLIENT_ID, "redirect_uri": _callback(request, "google"), "response_type": "code",
              "scope": "openid email profile", "state": state, "prompt": "select_account"}
@@ -92,8 +93,12 @@ def callback(request, provider):
         return redirect("/")
     if request.GET.get("error") or not request.GET.get("code"):
         return redirect("/")                                   # they pressed Cancel
-    if request.GET.get("state") != request.session.pop("oauth_state", None):
-        return HttpResponseBadRequest("This sign-in link has expired. Please go back and try again.")
+    try:
+        st = signing.loads(request.GET.get("state", ""), salt="oauth", max_age=900)
+        if st.get("p") != provider:
+            raise signing.BadSignature
+    except signing.BadSignature:
+        return redirect("/?login=failed")
     try:
         uid, name = _profile(request, provider, request.GET["code"])
     except Exception:
