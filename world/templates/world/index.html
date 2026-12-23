@@ -762,10 +762,6 @@ body.nx.tv .side .side-logo .rw{width:52px;height:52px}
 </style>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><div class="t"><span class="c" style="animation-delay:0.00s">R</span><span class="c" style="animation-delay:0.07s">A</span><span class="c" style="animation-delay:0.14s">D</span><span class="c" style="animation-delay:0.21s">I</span><span class="c" style="animation-delay:0.28s">'</span><span class="c" style="animation-delay:0.35s">S</span><span class="c" style="animation-delay:0.42s">&nbsp;</span><span class="c" style="animation-delay:0.49s">W</span><span class="c" style="animation-delay:0.56s">O</span><span class="c" style="animation-delay:0.63s">R</span><span class="c" style="animation-delay:0.70s">L</span><span class="c" style="animation-delay:0.77s">D</span></div></div>
-<script>(function(){var s=document.getElementById("splash");try{if(sessionStorage.getItem("rw_splash")){s.remove();return}sessionStorage.setItem("rw_splash","1")}catch(e){}
-var t=matchMedia("(prefers-reduced-motion:reduce)").matches?1000:2300,d=0;var v=new Audio("{% static 'world/sfx/radis-world.mp3' %}");v.preload="auto";function go(){if(d)return;d=1;s.classList.add("go");try{var q=v.play();if(q)q.catch(function(){})}catch(e){}setTimeout(function(){s.classList.add("out");setTimeout(function(){s.remove()},500)},t)}
-try{document.fonts.load('1em "Bebas Neue"').then(go,go)}catch(e){go()}setTimeout(go,800)})();</script>
 <script>
 (function(){try{
   var p=new URLSearchParams(location.search),u=p.get("ui"),tv=p.get("tv");
@@ -2059,10 +2055,9 @@ $("#q").addEventListener("blur", () => { if(!$("#q").value) $("#top").classList.
 
 /* ---------- start ---------- */
 build(); applyStatic(); route();
-setTimeout(() => (window.requestIdleCallback || (f => f()))(() => { import("{% static 'world/pdfjs/pdf.min.js' %}").then(m => { if(!pdfLib){ pdfLib = m; pdfLib.GlobalWorkerOptions.workerSrc = "{% static 'world/pdfjs/pdf.worker.min.js' %}"; } }).catch(() => {}); }), 2500);
-const warmCard = ev => { const c = ev.target.closest && ev.target.closest("[data-open]"); if(!c) return; const x = byKey[c.dataset.open]; if(!x) return;
+const warmCard = ev => { if(ev.pointerType!=="mouse")return; const c = ev.target.closest && ev.target.closest("[data-open]"); if(!c) return; const x = byKey[c.dataset.open]; if(!x) return;
   if(x.type === "c") warmComic(x); else if(x.type === "s") warmComic(nextEp(x).ep); else if(x.type === "b" && x.pdf && !warmed.has(x.pdf)){ warmed.add(x.pdf); fetch(x.pdf, { headers: { Range: "bytes=0-262143" } }).catch(() => {}); } };
-document.addEventListener("pointerover", warmCard, { passive: true }); document.addEventListener("touchstart", warmCard, { passive: true });
+document.addEventListener("pointerover", warmCard, { passive: true });
 if(ME) mergeData(ME.data); paintMe(); $("#acct").onclick = () => accountSheet();
 { const last = store.get("abLast", null), a = last && A.find(x => x.id === last); if(a){ const sv = store.get("ab:" + a.id, null); abLoad(a, sv ? sv.ch : 0, sv ? sv.t : 0, false); } }
 fetch("/api/account/me/", { credentials: "same-origin" }).then(r => r.json()).then(d => { if(d.ok && (d.me ? d.me.name : "") !== (ME ? ME.name : "")){ ME = d.me; if(ME) mergeData(ME.data); paintMe(); } }).catch(() => {});
