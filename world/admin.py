@@ -193,8 +193,16 @@ class BookChapterInline(admin.StackedInline):
 
 @admin.register(Ebook)
 class EbookAdmin(admin.ModelAdmin):
+    change_list_template = "admin/world/ebook_list.html"
+
+    def get_urls(self):
+        return [path("catalogue/", self.admin_site.admin_view(catalogue), name="world_catalogue")] + super().get_urls()
+
+    search_fields = ("title", "author", "isbn", "genre", "slug")
+    list_filter = ("language", "status", "genre")
+
     inlines = [BookChapterInline]
-    list_display = ("title", "author", "language", "has_pdf", "status", "featured")
+    list_display = ("title", "author", "language", "isbn", "genre", "has_pdf", "status", "featured")
     list_editable = ("status", "featured")
     prepopulated_fields = {"slug": ("title",)}
     actions = [publish, unpublish, ai_cover]
@@ -213,9 +221,11 @@ class MusicTrackAdmin(admin.ModelAdmin):
 
 @admin.register(Artwork)
 class ArtworkAdmin(admin.ModelAdmin):
-    list_display = ("title", "kind", "language", "status", "featured", "thumb")
+    search_fields = ("title", "creator", "description")
+
+    list_display = ("title", "collection", "kind", "language", "status", "featured", "thumb")
     list_editable = ("status", "featured")
-    list_filter = ("kind", "status")
+    list_filter = ("collection", "kind", "status")
     prepopulated_fields = {"slug": ("title",)}
     actions = [publish, unpublish]
 
@@ -314,3 +324,45 @@ class VisitAdmin(admin.ModelAdmin):
                          "members": User.objects.filter(is_staff=False).count(),
                          "top": top}
         return super().changelist_view(request, extra_context)
+
+
+# Keep catalogue records in their original tables. Editors retain their normal
+# per-model permissions, filters and change forms.
+from django.core.paginator import Paginator
+from django.db.models import Q
+from django.template.response import TemplateResponse
+from django.urls import path, reverse
+
+
+def catalogue(request):
+    types = [Ebook, Audiobook, Comic, Video, HistoryEntry, Artwork]
+    results, formats = [], []
+    term = request.GET.get("q", "").strip()[:150]
+    selected = request.GET.get("kind", "")
+    for model in types:
+        editor = admin.site._registry[model]
+        if not editor.has_view_or_change_permission(request):
+            continue
+        meta = model._meta
+        formats.append((meta.model_name, meta.verbose_name_plural))
+        if selected and selected != meta.model_name:
+            continue
+        query = editor.get_queryset(request).prefetch_related(None)
+        if term:
+            match = Q(title__icontains=term)
+            for field in ("author", "creator", "isbn", "genre", "slug", "youtube_id", "place"):
+                if field in {f.name for f in meta.fields}:
+                    match |= Q(**{field + "__icontains": term})
+            query = query.filter(match)
+        for obj in query.only("pk", "title", "status"):
+            if editor.has_view_or_change_permission(request, obj):
+                results.append((obj.title or "Untitled", str(meta.verbose_name),
+                                obj.get_status_display(), meta.model_name, obj.pk))
+    results.sort(key=lambda row: (row[0].casefold(), row[1], row[4]))
+    page = Paginator(results, 40).get_page(request.GET.get("page"))
+    rows = [(title, kind, status, reverse("admin:world_" + key + "_change", args=[pk]))
+            for title, kind, status, key, pk in page]
+    return TemplateResponse(request, "admin/world/catalogue.html", {
+        **admin.site.each_context(request), "title": "Media catalogue",
+        "formats": formats, "rows": rows, "page": page, "term": term, "selected": selected,
+    })
