@@ -17,8 +17,23 @@ from .models import (SECURITY_QUESTIONS, LANGUAGES, REGIONS, TOPICS, Artwork, Au
 PUB = Status.PUBLISHED
 
 
+def reader_links():
+    # Existing server-only routes differ across installations.
+    from django.urls import resolve, Resolver404
+    links = {}
+    for label, path in (("writers", "/writers/"), ("orders", "/print/"),
+                        ("payments", "/paypal/history/"), ("archive", "/today-in-history/")):
+        try:
+            resolve(path)
+        except Resolver404:
+            continue
+        links[label] = path
+    return links
+
+
 def app_data():
     return {
+        "links": reader_links(),
         "topics": [t for t, _ in TOPICS],
         "regions": [r for r, _ in REGIONS],
         "history": [e.as_dict() for e in HistoryEntry.objects.filter(status=PUB)
