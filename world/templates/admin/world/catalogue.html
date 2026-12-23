@@ -1,0 +1,24 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<form method="get" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:20px">
+<label for="q">Title, author, genre, ISBN or ID</label>
+<input type="search" id="q" name="q" value="{{ term }}" maxlength="150">
+<select name="kind" aria-label="Format">
+<option value="">All formats</option>
+{% for key,label in formats %}<option value="{{ key }}"{% if key == selected %} selected{% endif %}>{{ label|capfirst }}</option>{% endfor %}
+</select>
+<button class="button">Search</button><a href="?">Clear</a>
+</form>
+<p>{{ page.paginator.count }} record{{ page.paginator.count|pluralize }}</p>
+<div style="overflow-x:auto"><table style="width:100%">
+<thead><tr><th>Title</th><th>Format</th><th>Status</th></tr></thead>
+<tbody>{% for title,kind,status,url in rows %}
+<tr><td><a href="{{ url }}">{{ title }}</a></td><td>{{ kind|capfirst }}</td><td>{{ status }}</td></tr>
+{% empty %}<tr><td colspan="3">No matching titles. Try a shorter search or select all formats.</td></tr>{% endfor %}</tbody>
+</table></div>
+<p>
+{% if page.has_previous %}<a href="?q={{ term|urlencode }}&amp;kind={{ selected|urlencode }}&amp;page={{ page.previous_page_number }}">← Previous</a>{% endif %}
+Page {{ page.number }} of {{ page.paginator.num_pages }}
+{% if page.has_next %}<a href="?q={{ term|urlencode }}&amp;kind={{ selected|urlencode }}&amp;page={{ page.next_page_number }}">Next →</a>{% endif %}
+</p>
+{% endblock %}
