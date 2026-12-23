@@ -326,6 +326,12 @@ class ComicPage(models.Model):
 
 # ---------------------------------------------------------------- books (e-books)
 class Ebook(models.Model):
+    isbn = models.CharField("ISBN", max_length=20, blank=True)
+    genre = models.CharField(max_length=80, blank=True)
+    publication_year = models.PositiveSmallIntegerField(null=True, blank=True)
+    page_count = models.PositiveIntegerField(null=True, blank=True)
+    reading_minutes = models.PositiveIntegerField(null=True, blank=True, help_text="Estimated reading time in minutes")
+
     slug = models.SlugField(unique=True)
     title = models.CharField(max_length=200)
     author = models.CharField(max_length=120, default="Radi the Storyteller")
@@ -351,7 +357,9 @@ class Ebook(models.Model):
 
     def as_dict(self):
         return {"id": self.slug, "title": self.title, "author": self.author, "desc": self.description,
-                "cover": url(self.cover), "thumb": thumb(self.cover), "pdf": self.pdf_url or url(self.pdf), "dl": self.allow_download and bool(self.pdf_url or self.pdf),
+                "cover": url(self.cover), "thumb": thumb(self.cover), "pdf": self.pdf_url or url(self.pdf), "isbn": self.isbn, "genre": self.genre, "publication_year": self.publication_year,
+                "page_count": self.page_count, "reading_minutes": self.reading_minutes,
+                "dl": self.allow_download and bool(self.pdf_url or self.pdf),
                 "lang": self.language, "featured": self.featured,
                 "chapters": [{"title": c.title, "text": c.text} for c in self.chapters.all()]}
 
@@ -372,6 +380,13 @@ ART_KINDS = [("illustration", "Illustration"), ("painting", "Painting"), ("poem"
 
 
 class Artwork(models.Model):
+    collection = models.CharField(max_length=20, blank=True, choices=[
+        ("digital", "Digital Creations"), ("message", "Art with a Message"),
+        ("poetry", "Visual Poetry"), ("concept", "Illustrations & Concepts"),
+        ("museum", "Museum collection"),
+    ])
+    creator = models.CharField(max_length=150, blank=True)
+
     slug = models.SlugField(unique=True)
     title = models.CharField(max_length=200)
     kind = models.CharField(max_length=20, choices=ART_KINDS, default="illustration")
@@ -390,7 +405,7 @@ class Artwork(models.Model):
         return self.title
 
     def as_dict(self):
-        return {"id": self.slug, "title": self.title, "kind": self.kind, "image": url(self.image), "thumb": thumb(self.image), "text": self.text,
+        return {"id": self.slug, "title": self.title, "kind": self.kind, "collection": self.collection, "creator": self.creator, "image": url(self.image), "thumb": thumb(self.image), "text": self.text,
                 "desc": self.description, "lang": self.language, "featured": self.featured}
 
 
