@@ -752,6 +752,14 @@ body.nx.tv .side .side-logo .rw{width:52px;height:52px}
 @keyframes rwup{to{transform:none}} @keyframes rwtight{to{letter-spacing:.02em}}
 @media (prefers-reduced-motion:reduce){ #splash .c{transform:none;animation:none!important} #splash .t{animation:none!important} }
 </style>
+<style>
+.rw-tools{display:flex;flex-wrap:wrap;gap:9px;margin:16px 0}
+.view>.rw-tools{padding-inline:var(--pad,4vw)}
+.rw-tools .btn{min-height:44px;max-width:100%;white-space:normal}
+.rw-tools span{color:#d9eaff;border:1px solid #34475f;border-radius:14px;padding:5px 11px;font-size:.88rem;overflow-wrap:anywhere}
+.rw-tools a:focus-visible,#rw-random:focus-visible{outline:3px solid #4da3ff;outline-offset:3px}
+@media(max-width:560px){.datebar{flex-wrap:wrap}.rw-tools .btn{flex:1 1 auto;justify-content:center}}
+</style>
 </head>
 <body>
 <div id="splash" aria-hidden="true"><div class="t"><span class="c" style="animation-delay:0.00s">R</span><span class="c" style="animation-delay:0.07s">A</span><span class="c" style="animation-delay:0.14s">D</span><span class="c" style="animation-delay:0.21s">I</span><span class="c" style="animation-delay:0.28s">'</span><span class="c" style="animation-delay:0.35s">S</span><span class="c" style="animation-delay:0.42s">&nbsp;</span><span class="c" style="animation-delay:0.49s">W</span><span class="c" style="animation-delay:0.56s">O</span><span class="c" style="animation-delay:0.63s">R</span><span class="c" style="animation-delay:0.70s">L</span><span class="c" style="animation-delay:0.77s">D</span></div></div>
@@ -1031,7 +1039,9 @@ function onThisDay(day, m){
   return { title: t("nearest"), items: H.filter(e => e.d).sort((a, b) => ahead(a) - ahead(b)).slice(0, 12) };
 }
 const midway = x => { const p = store.get("bk:" + x.key, 0); return p > 0.02 && p < 0.98; };
+{% include "world/discovery_refresh.js" %}
 const LISTS = {
+  picks: () => ({title:t("for_you"),items:recommendations()}),
   today: () => onThisDay(TODAY.d, TODAY.m),
   stories: () => ({ title: t("latest_stories"), items: V, empty: t("empty_stories") }),
   audiobooks: () => ({ title: t("audiobooks"), items: A, empty: t("empty_audio") }),
@@ -1047,7 +1057,10 @@ const LISTS = {
 ERAS.forEach(([k]) => LISTS["era-" + k] = () => ({ title: t("era_" + k), items: H.filter(e => e.era === k) }));
 function rowHTML(id, opts = {}){
   const L = LISTS[id](); if(!L.items.length && (!L.empty || opts.hideEmpty) && !opts.always) return "";
-  const items = L.items.slice(0, opts.max || 16);
+  const pool = opts.seen ? L.items.filter(x => !opts.seen.has(x.key)) : L.items;
+  if(opts.seen && !pool.length) return "";
+  const items = pool.slice(0, opts.max || 16);
+  if(opts.seen) items.forEach(x => opts.seen.add(x.key));
   return `<section class="row"><a class="row-h" href="#list/${id}"><h2>${esc(L.title)}</h2><span class="more">${t("see_all")}</span></a>
     ${L.sub && opts.sub !== false ? `<div class="row-sub">${esc(L.sub)}</div>` : ""}
     <div class="track">${items.length ? items.map(card).join("") : `<div class="empty">${esc(L.empty || t("no_match"))}</div>`}</div></section>`;
@@ -1101,17 +1114,24 @@ function otdHTML(){
       <span><b>${esc(e.title)}</b><small>${esc(where(e))}</small></span></button></li>`).join("")}</ul></div></section>`;
 }
 function renderHome(){
-  const items = heroItems();
+  const seen = new Set();
+  const resume = rowHTML("continue", {seen});
+  onThisDay(TODAY.d,TODAY.m).items.slice(0,5).forEach(x=>seen.add(x.key));
+  const items = heroItems().filter(x => !seen.has(x.key));
+  items.forEach(x => seen.add(x.key));
+  const shelf = id => rowHTML(id, {seen,hideEmpty:true,max:8});
   const hero = items.length ? `<section class="hero" id="hero" aria-roledescription="carousel">${items.map(slideHTML).join("")}
     ${items.length > 1 ? `<div class="hero-nav">${items.map(x => `<button title="${esc(x.title)}"><i></i>${esc(x.title)}</button>`).join("")}</div>` : ""}</section>` : "";
-  const doors = `<nav class="doors" aria-label="${esc(t("sections"))}">${DOORS.map(([k, c, n]) =>
+  const doors = `<nav class="doors" aria-label="${esc(t("sections"))}">${DOORS.filter(([, , n])=>n()).map(([k, c, n]) =>
     `<a class="door ${c}" href="#${k}"><b>${esc(t(k))}</b><small>${n() || "&nbsp;"}</small></a>`).join("")}</nav>`;
   const timeline = `<section class="row"><a class="row-h" href="#history"><h2>${t("by_era")}</h2><span class="more">${t("see_all")}</span></a>
     <div class="timeline">${ERAS.map(([k]) => `<button class="era" data-go="#list/era-${k}"><b>${esc(t("era_" + k))}</b></button>`).join("")}</div></section>`;
   const chRow = !V.length && DATA.channel_id ? `<section class="row"><a class="row-h" href="#stories"><h2>${t("stories")}</h2><span class="more">${t("see_all")}</span></a>
     <div class="wrap"><a class="channel-card" href="#stories"><span class="play">${ico("play")}</span><b>${t("watch_channel")}</b><small>${t("channel_p")}</small></a></div></section>` : "";
-  $("#v-home").innerHTML = hero + doors + rowHTML("continue") + otdHTML() + chRow + rowHTML("stories", { hideEmpty: 1 }) + rowHTML("books", { hideEmpty: 1 })
-    + timeline + rowHTML("myths") + rowHTML("audiobooks", { hideEmpty: 1 }) + rowHTML("comics", { hideEmpty: 1 }) + rowHTML("foryou") + rowHTML("art", { hideEmpty: 1 });
+  const picks = rowHTML("picks", {seen, max:5, hideEmpty:true});
+  $("#v-home").innerHTML = hero + resume + picks + otdHTML() + chRow
+    + shelf("stories") + shelf("books") + shelf("audiobooks") + shelf("comics")
+    + shelf("myths") + (H.length ? timeline : "") + shelf("foryou") + shelf("art") + doors;
   startHero();
 }
 function renderStories(){
@@ -1148,11 +1168,14 @@ function renderHistory(){
   const list = H.filter(e => (f.era === "all" || e.era === f.era) && (f.region === "all" || e.region === f.region) && (f.topic === "all" || e.cat === f.topic));
   const groups = ERAS.map(([k]) => [k, list.filter(e => e.era === k)]).filter(g => g[1].length);
   $("#v-history").innerHTML = `<div class="page-h"><h1>${t("history")}</h1><p>${t("history_p")}</p></div>
+    ${discoveryLinks(["archive"])}
     <div class="datebar"><span class="lbl">${t("pick_date")}</span>
       <select class="sel" id="hd-d" aria-label="day">${days}</select><select class="sel" id="hd-m" aria-label="month">${months}</select>
+      ${H.length ? `<button class="btn ghost sm" id="rw-random">${localLabel("Surprise me","Nishangaze")}</button>` : ""}
       <button class="btn ghost sm" id="hd-today">${t("go_today")}</button></div>
     <section class="row"><a class="row-h" href="#list/date-${hDate.d}-${hDate.m}"><h2>${esc(od.title)}</h2><span>${t("see_all")}</span></a>
-      ${od.sub ? `<div class="row-sub">${esc(od.sub)}</div>` : ""}<div class="track">${od.items.slice(0, 14).map(card).join("")}</div></section>
+      ${od.sub ? `<div class="row-sub">${esc(od.sub)}</div>` : ""}</section>
+    ${od.items.length ? exploreDate(od.items) : ""}
     ${rowHTML("myths")}
     <div class="filters">
       <div><label>${t("era")}</label><span class="chips" style="display:inline-flex">${["all", ...ERAS.map(e => e[0])].map(k =>
@@ -1163,6 +1186,7 @@ function renderHistory(){
     ${groups.length ? groups.map(([k, es]) => `<div class="era-h">${esc(t("era_" + k))}</div><div class="grid">${es.map(card).join("")}</div>`).join("")
       : `<div class="wrap"><div class="empty">${t("no_match")}</div></div>`}`;
   const upd = () => { hDate = { d: +$("#hd-d").value, m: +$("#hd-m").value }; renderHistory(); };
+  if($("#rw-random")) $("#rw-random").onclick = () => openItem(H[Math.floor(Math.random()*H.length)].key);
   $("#hd-d").onchange = upd; $("#hd-m").onchange = upd;
   $("#hd-today").onclick = () => { hDate = { d: TODAY.d, m: TODAY.m }; renderHistory(); };
   $("#hf-region").onchange = ev => { f.region = ev.target.value; renderHistory(); };
@@ -1172,7 +1196,7 @@ function renderList(id){
   let L;
   if(id.startsWith("search:")){
     const q = decodeURIComponent(id.slice(7)).toLowerCase().trim();
-    const hit = x => [x.title, x.place, x.text, x.desc, x.author, x.ylab, x.type === "h" ? regName(x.region) + " " + catName(x.cat) : ""].join(" ").toLowerCase().includes(q);
+    const hit = x => [x.title, x.place, x.text, x.desc, x.author, x.creator, x.genre, x.isbn, x.publication_year, x.ylab, x.type === "h" ? regName(x.region) + " " + catName(x.cat) : ""].join(" ").toLowerCase().includes(q);
     const items = [...V, ...H, ...B, ...A, ...C, ...R].filter(hit);
     L = { title: t("results", { q }), items, empty: t("no_results", { q }) };
   } else if(id.startsWith("date-")){
@@ -1185,7 +1209,7 @@ function renderList(id){
 }
 function renderLibrary(){
   $("#v-library").innerHTML = `<div class="page-h"><h1>${t("library")}</h1><p>${t("library_p")}</p></div>`
-    + rowHTML("books", { always: 1 }) + rowHTML("audiobooks", { always: 1 }) + rowHTML("comics", { always: 1 }) + rowHTML("art", { always: 1 });
+    + discoveryLinks(["writers"]) + ["books","audiobooks","comics","art"].map(id=>rowHTML(id,{hideEmpty:true})).join("");
 }
 function inList(k){ return state.list.includes(k); }
 function toggleList(k){
@@ -1195,6 +1219,7 @@ function toggleList(k){
   if(current === "mylist") renderMyList();
 }
 function renderMyList(){ renderSimple("mylist", state.list.map(k => byKey[k]).filter(Boolean), t("mylist"), "", t("empty_list"));
+  $("#v-mylist .page-h").insertAdjacentHTML("afterend",discoveryLinks(["orders","payments"]) + rowHTML("continue",{hideEmpty:true}));
   const off = offlineBooks(); if(off.length) $("#v-mylist").insertAdjacentHTML("beforeend", `<div class="page-h" style="padding-top:10px"><h1 style="font-size:26px">${t("saved_offline")}</h1><p>${t("saved_offline_p")}</p></div><div class="grid sqg">${off.map(card).join("")}</div>`);
   if(!ME) $("#v-mylist").insertAdjacentHTML("beforeend", `<div class="wrap" style="margin-top:22px"><div class="empty">${t("sync_hint")} <button class="btn sm" data-acct>${t("sign_in")}</button></div></div>`); }
 
@@ -1746,10 +1771,12 @@ function hit(k){ if(!navigator.onLine) return; fetch("/api/hit/", { method: "POS
   body: JSON.stringify({ k: (byKey[k] && byKey[k].title ? byKey[k].title + " · " : "") + k }) }).catch(() => {}); }
 
 function openEbook(b){
-  const more = B.filter(o => o.id !== b.id).slice(0, 6);
+  const similarity = o => (b.genre && b.genre===o.genre ? 4:0) + (b.author && b.author===o.author ? 2:0) + Number(b.lang===o.lang);
+  const more = B.filter(o => o.id !== b.id).sort((a,c)=>similarity(c)-similarity(a)).slice(0,6);
   showSheet(`<div class="sheet-bar"><div class="eyebrow">📖 ${t("tag_book")}</div><button class="close" data-close aria-label="${t("close")}">✕</button></div>
     <div class="ab"><div class="cover" style="position:relative;aspect-ratio:2/3">${b.cover ? `<img src="${b.cover}" alt="">` : genCover(b, t("tag_book"))}</div>
     <div><h2>${esc(b.title)}</h2><div class="meta" style="color:var(--mist)">${esc(t("by", { a: b.author }))} · ${esc(LANG_NAMES[b.lang] || "")}</div>
+      ${bookFacts(b)}
       ${b.desc ? `<p style="margin-top:12px;color:#D5DDEB;white-space:pre-line">${esc(b.desc)}</p>` : ""}
       <div class="btns"><button class="btn gold" data-book="${b.key}">${t("read")}</button>${listBtn(b.key)}
         ${b.dl ? `<a class="btn ghost" href="${b.pdf}" download>${t("download_pdf")}</a>` : ""}</div>
@@ -1760,7 +1787,7 @@ function openEbook(b){
 function openArt(r){
   showSheet(`<div class="sheet-bar"><div class="eyebrow">🎨 ${esc(t("art_" + r.kind))}</div><button class="close" data-close aria-label="${t("close")}">✕</button></div>
     ${r.image ? `<div class="art-full"><img src="${r.image}" alt="${esc(r.title)}"></div>` : ""}
-    <div class="sheet-body" style="grid-template-columns:1fr"><div><h2>${esc(r.title)}</h2><div class="meta">Radi the Storyteller · ${esc(LANG_NAMES[r.lang] || "")}</div>
+    <div class="sheet-body" style="grid-template-columns:1fr"><div><h2>${esc(r.title)}</h2><div class="meta">${r.creator ? esc(r.creator) + " · " : ""}${esc(LANG_NAMES[r.lang] || "")}</div>
       <div class="btns">${listBtn(r.key)}</div>
       ${r.text ? `<div class="txt" style="font-style:italic">${esc(r.text)}</div>` : ""}
       ${r.desc ? `<p style="margin-top:14px;color:var(--mist);white-space:pre-line">${esc(r.desc)}</p>` : ""}</div></div>`);
@@ -2007,7 +2034,7 @@ const RENDER = { home: renderHome, stories: renderStories, history: renderHistor
   audiobooks: () => renderSimple("audiobooks", A, t("audiobooks"), t("audio_p"), t("empty_audio"), "sqg"),
   comics: () => renderSimple("comics", CS, t("comics"), t("comics_p"), t("empty_comics"), true),
   books: () => renderSimple("books", B, t("books"), t("books_p"), t("empty_books"), true),
-  art: () => renderSimple("art", R, t("art"), t("art_p"), t("empty_art"), "sqg"),
+  art: renderArtCollections,
   library: renderLibrary };
 function route(){
   let h = decodeURIComponent((location.hash || "#home").slice(1));
@@ -2016,7 +2043,7 @@ function route(){
   if($("#sheet").classList.contains("on")) closeSheet("nav");
   if(h.startsWith("list/")){ renderList(h.slice(5)); show("list"); return; }
   if(!RENDER[h]) h = "home";
-  if(!rendered[h] || ["mylist", "settings"].includes(h)){ RENDER[h](); rendered[h] = 1; }
+  if(!rendered[h] || ["mylist", "settings", "home"].includes(h)){ RENDER[h](); rendered[h] = 1; }
   show(h);
 }
 function show(v){
